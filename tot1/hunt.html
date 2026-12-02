@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Treasure hunt · MSP Workshop (ToT 1)</title>
+<style>
+:root{--navy:#0A242D;--teal:#41B7B2;--yellow:#E5C158;--red:#CF5C4E;--green:#66AA6E;--purple:#7C3781;--ink:#22303C;--mute:#5B6B75;--line:#D9E3E6;--bg:#F3F7F8;--tint:#E8F5F4}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:"Aptos","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.45}
+header{background:var(--navy);color:#fff}
+.band{display:flex;height:6px}.band i{flex:1}
+.hd{max-width:960px;margin:0 auto;padding:18px 20px 20px;display:flex;gap:16px;align-items:center}
+.hd img{width:56px;height:56px;flex:none}
+.hd h1{margin:0;font-size:20px;line-height:1.25;font-weight:700}.hd p{margin:4px 0 0;color:#BFD8DB;font-size:14px}
+main{max-width:960px;margin:0 auto;padding:18px 16px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 16px}
+.card h2{margin:0 0 6px;font-size:18px;color:var(--navy)}.card h2 .sq{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--teal);margin-right:8px}
+.note{color:var(--mute);font-size:14px;margin:0 0 12px}
+.q{padding:14px 0;border-top:1px solid var(--line)}.q:first-of-type{border-top:0}
+.q .t{font-weight:600;margin:0 0 10px}.q .t b{color:var(--teal);margin-right:6px}
+.scale{display:flex;flex-wrap:wrap;gap:6px}
+.scale label{flex:1 1 0;min-width:38px;max-width:64px}
+.scale input{position:absolute;opacity:0;pointer-events:none}
+.scale span{display:block;text-align:center;padding:10px 0;border:1.5px solid var(--line);border-radius:8px;font-weight:600;cursor:pointer;background:#fff;user-select:none}
+.scale input:checked+span{background:var(--teal);border-color:var(--teal);color:#fff}
+.scale input:focus-visible+span{outline:3px solid var(--yellow)}
+.ends{display:flex;justify-content:space-between;color:var(--mute);font-size:12.5px;margin-top:6px}
+.lik{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.lik label input{position:absolute;opacity:0}.lik span{display:block;text-align:center;padding:9px 4px;border:1.5px solid var(--line);border-radius:8px;font-size:13.5px;cursor:pointer;height:100%}
+.lik input:checked+span{background:var(--teal);border-color:var(--teal);color:#fff}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer;background:#fff}
+.opt input{margin-top:4px;accent-color:var(--teal);width:18px;height:18px;flex:none}
+.opt:has(input:checked){border-color:var(--teal);background:var(--tint)}
+.opt .l{font-weight:700;color:var(--navy);min-width:16px}
+.hint{font-size:13px;color:var(--purple);font-weight:600;margin:-4px 0 6px}
+input[type=text],textarea{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff}
+textarea{min-height:90px;resize:vertical}input[type=text]:focus,textarea:focus{outline:none;border-color:var(--teal)}
+.idrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.idrow .d{font-size:14px;color:var(--mute)}.idrow .d strong{display:block;color:var(--ink);font-size:16px;margin-top:6px}
+.miss{border-color:var(--red)!important;box-shadow:0 0 0 3px #F6DCD8}
+.q.missq .t{color:var(--red)}
+.btn{display:block;width:100%;padding:15px;font:inherit;font-weight:700;font-size:17px;border:0;border-radius:10px;background:var(--navy);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:default}
+.status{margin-top:12px;padding:12px 14px;border-radius:8px;font-size:15px;display:none}
+.status.ok{display:block;background:#E5F2E6;color:#245B2B}.status.bad{display:block;background:#FBE9E6;color:#8A2E22}.status.info{display:block;background:var(--tint);color:var(--navy)}
+.choose{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.choose a{display:block;text-decoration:none;color:var(--navy);background:#fff;border:1.5px solid var(--line);border-top:6px solid var(--teal);border-radius:12px;padding:18px}
+.choose a:nth-child(2){border-top-color:var(--green)}.choose a:nth-child(3){border-top-color:var(--purple)}
+.choose b{display:block;font-size:18px;margin-bottom:4px}.choose small{color:var(--mute)}
+.done{text-align:center;padding:30px 20px}.done .big{font-size:44px}.done h2{color:var(--navy)}
+.me{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--tint);border:1.5px solid var(--teal);border-radius:10px;padding:12px 14px}
+.me .who{font-size:17px;font-weight:700;color:var(--navy)}.me .id{font-family:ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:.08em}
+.linkbtn{background:none;border:0;color:var(--purple);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:0}
+.bigid{font-family:ui-monospace,Menlo,monospace;font-size:46px;font-weight:800;letter-spacing:.18em;color:var(--navy);background:var(--tint);border:2px dashed var(--teal);border-radius:12px;padding:10px 18px;display:inline-block;margin:6px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.grid2 label b{display:block;margin-bottom:4px}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.row input{flex:1;min-width:140px}
+.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}.btn.inline{width:auto;padding:11px 18px;font-size:15px}
+.stack>*+*{margin-top:10px}.req{color:var(--red)}
+.daypill{display:inline-block;background:var(--navy);color:#fff;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}.bigid{font-size:38px}}
+footer{max-width:960px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font-size:12.5px}
+@media (max-width:640px){.hd{padding:14px 16px}.hd img{width:44px;height:44px}.hd h1{font-size:17px}main{padding:12px 10px 50px}.card{padding:14px 14px}.idrow{grid-template-columns:1fr}.choose{grid-template-columns:1fr}.lik span{font-size:12px;padding:8px 2px}.scale{gap:4px}.scale label{min-width:30px}.scale span{padding:9px 0}}
+.qq{padding:14px 0;border-top:1px solid var(--line)}.qq:first-of-type{border-top:0}
+.qq .t{font-weight:600;margin:0 0 8px}.qq .t b{color:var(--teal);margin-right:6px}.pts{float:right;font-size:13px;font-weight:700;color:#fff;background:var(--purple);border-radius:99px;padding:2px 10px;margin-left:8px}
+.bar{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px;font-weight:700}
+.bar a{color:#BFE9E6}.timer{font-family:ui-monospace,Menlo,monospace;font-size:18px}.timer.low{color:#F6C0B8}
+.ptrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ptrow label input{position:absolute;opacity:0}.ptrow span{display:inline-block;min-width:44px;text-align:center;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font-weight:700;cursor:pointer}
+.ptrow input:checked+span{background:var(--teal);border-color:var(--teal);color:#fff}
+.ans{font-size:14px;color:var(--mute);background:var(--bg);border-radius:8px;padding:8px 10px;margin:4px 0 0;white-space:pre-wrap}
+.total{font-size:40px;font-weight:800;color:var(--navy)}
+</style>
+</head>
+<body>
+<header>
+  <div class="band"><i style="background:#0A242D"></i><i style="background:#41B7B2"></i><i style="background:#E5C158"></i><i style="background:#CF5C4E"></i><i style="background:#66AA6E"></i><i style="background:#7C3781"></i></div>
+  <div class="hd"><img src="msp-logo.png" alt="MHPSS MSP logo">
+    <div><h1>Treasure hunt · MSP Workshop (ToT 1)</h1><p>Module 2.2 · Navigating the MSP · Nagarkot, 9–11 December 2026</p></div></div>
+</header>
+<div class="bar hidden" id="bar" style="display:none"><span id="grp"></span><a href="https://www.mhpssmsp.org/en" target="_blank" rel="noopener">Open the MSP ↗</a><span class="timer" id="timer"></span></div>
+<main id="app"></main>
+<footer>Questions and points from the MSP Workshop Facilitator Manual, Annex 5 (Treasure Hunt Handout), IASC MHPSS MSP team. As in the MSP workshop slides, the answers are shown in plenary and each group scores itself.</footer>
+<script>
+(function(){
+"use strict";
+var EVENT="tot1-nagarkot-2026-12", MIN=30;
+var PROJ="projects/mhpss-nepal-hub/databases/(default)/documents", FS="https://firestore.googleapis.com/v1/"+PROJ, KEY="AIzaSyBa0Z1SPwkP-vwA6-icqmC1gIfI0aLOaI8";
+var ST="msptot1-hunt-v1", OUT="msptot1-hunt-outbox-v1";
+var Q=[
+ [2,"How many MHPSS activities is the Health sector well placed to deliver?"],
+ [1,"How many MHPSS activities is the Camp Coordination & Camp Management (CCCM) sector well placed to contribute to?"],
+ [1,"Name one core action for Activity 2.3 Care for staff and volunteers providing MHPSS."],
+ [1,"What is the key consideration relevant to Activity 3.5 (Provide early childhood development activities to support young children and their caregivers)?"],
+ [1,"What is a tool you could use to support group-based community MHPSS activities?"],
+ [1,"What is a training topic that could be included in a training for frontline workers or community leaders supporting people who are experiencing stress?"],
+ [1,"Where in the MSP can you find a summary of how to integrate MHPSS in Child Protection?"],
+ [2,"You are developing a funding proposal and you want to consider effective ways to reach at-risk groups and to make MHPSS services accessible, inclusive and appropriate. Where in the MSP can you find an overview of these topics?"],
+ [4,"Sam is working in a context where Protection actors are reporting high rates of sexual violence against boys. He wants to find resources to help them design appropriate MHPSS activities. Where in the MSP can Sam find relevant information?"],
+ [1,"In an emergency response after an earthquake, you learn that an NGO is offering single sessions of psychological debriefing to people who witnessed the death of a family member. You know that the evidence suggests that such one-time-sessions are not effective and can be harmful for some people. What part of the MSP can you use to advocate that they change their approach?"],
+ [2,"You are working in a public health emergency responding to a new infectious disease outbreak. Infection prevention control measures mean that face-to-face contact must be limited. Your TWG members are asking for guidance on how to adapt their activities to this setting. Where in the MSP can you find information to guide your work?"]];
+var MAX=Q.reduce(function(a,q){return a+q[0];},0);
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function getJ(k,d){try{return JSON.parse(localStorage.getItem(k)||"")||d;}catch(e){return d;}}
+function putJ(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function clean(t,mx){return String(t||"").replace(/[ \t]+/g," ").replace(/\s*\n\s*/g,"\n").trim().slice(0,mx);}
+function hex(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return("0"+b.toString(16)).slice(-2);}).join("");}
+var S=getJ(ST,{gid:"",group:"",a:{},p:{},start:0,sent:false,scored:false});
+function save(){putJ(ST,S);}
+function W(id,fields){return{update:{name:PROJ+"/msptot_hunt/"+id,fields:fields},updateTransforms:[{fieldPath:"at",setToServerValue:"REQUEST_TIME"}],currentDocument:{exists:false}};}
+function fields(it){
+  var f={event:{stringValue:EVENT},kind:{stringValue:it.kind},gid:{stringValue:it.gid},group:{stringValue:it.group}},m={};
+  if(it.kind==="answers"){Object.keys(it.answers).forEach(function(k){m[k]={stringValue:it.answers[k]};});f.answers={mapValue:{fields:m}};}
+  else{Object.keys(it.points).forEach(function(k){m[k]={integerValue:String(it.points[k])};});f.points={mapValue:{fields:m}};f.total={integerValue:String(it.total)};}
+  return f;
+}
+var busy=false;
+async function flush(){
+  if(busy)return {};busy=true;var box=getJ(OUT,[]),left=[],res={};
+  for(var i=0;i<box.length;i++){var it=box[i],s;
+    try{var r=await fetch(FS+":commit?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({writes:[W(it.id,fields(it))]})});
+      s=(r.ok||r.status===409)?"sent":(r.status===400||r.status===403)?"refused":"retry";}catch(e){s="retry";}
+    res[it.id]=s;if(s==="retry")left.push(it);}
+  putJ(OUT,left);busy=false;return res;
+}
+function status(cls,html){var s=$("st");if(!s)return;s.className="status "+cls;s.innerHTML=html;}
+function tick(){var t=$("timer");if(!t)return;if(!S.start||S.sent){t.textContent="";return;}
+  var left=Math.max(0,MIN*60-Math.floor((Date.now()-S.start)/1000));t.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");t.classList.toggle("low",left<=300);}
+setInterval(tick,1000);
+function showBar(on){var b=$("bar");b.style.display=on?"flex":"none";$("grp").textContent=S.group;}
+function start(){
+  showBar(false);
+  $("app").innerHTML='<div class="card"><h2><span class="sq"></span>Treasure hunt: finding our way in the MSP</h2>'+
+   '<p class="note">Work as a group. Use the online MSP (mhpssmsp.org) or the PDF to answer '+Q.length+' questions ('+MAX+' points). One phone per group sends the answers. You have '+MIN+' minutes.</p>'+
+   '<label><b>Group name</b><input type="text" id="g" maxlength="40" placeholder="e.g. Table 3" value="'+esc(S.group)+'"></label>'+
+   '<p style="margin-top:14px"><button class="btn" id="go">Start</button></p><div class="status" id="st"></div></div>';
+  $("go").onclick=function(){var g=clean($("g").value,40);if(!g){$("g").classList.add("miss");status("bad","Please enter your group name.");return;}
+    S.group=g;if(!S.gid)S.gid=hex(8);if(!S.start)S.start=Date.now();save();answers();};
+}
+function answers(){
+  showBar(true);
+  var h='<form id="f" novalidate><div class="card"><h2><span class="sq"></span>Your answers</h2><p class="note">Answers are kept on this phone while you type. Send them when you are ready; you can still improve them until you send.</p>';
+  Q.forEach(function(q,i){var k="h"+(i+1);h+='<div class="qq"><p class="t"><span class="pts">'+q[0]+(q[0]>1?" points":" point")+'</span><b>'+(i+1)+'.</b>'+esc(q[1])+'</p><textarea name="'+k+'" maxlength="500">'+esc(S.a[k]||"")+'</textarea></div>';});
+  h+='</div><div class="card"><button class="btn" type="submit" id="go">Send our answers</button><div class="status" id="st"></div></div></form>';
+  $("app").innerHTML=h;var f=$("f");
+  f.addEventListener("input",function(e){if(e.target.name){S.a[e.target.name]=e.target.value;save();}});
+  f.addEventListener("submit",async function(e){e.preventDefault();var go=$("go");if(go.disabled)return;
+    var a={};Q.forEach(function(q,i){var k="h"+(i+1),t=clean(f[k].value,500);if(t)a[k]=t;});
+    if(!Object.keys(a).length){status("bad","Please answer at least one question.");return;}
+    go.disabled=true;status("info","Sending…");
+    var it={id:S.gid+"-answers",kind:"answers",gid:S.gid,group:S.group,answers:a};
+    var b=getJ(OUT,[]);b.push(it);putJ(OUT,b);var r=await flush();
+    if(r[it.id]==="refused"){go.disabled=false;status("bad","The answers were not accepted. Please show this screen to a facilitator.");return;}
+    S.sent=true;save();score(r[it.id]!=="sent");});
+}
+function score(pending){
+  showBar(true);
+  var h='<div class="card"><h2><span class="sq"></span>Answers sent</h2>'+(pending?'<p class="status info" style="display:block">No connection yet: your answers are saved on this phone and will be sent automatically.</p>':'<p class="status ok" style="display:block">✓ Your answers have been sent.</p>')+
+   '<p class="note">Now follow the answers in plenary. After each answer, mark the points your group earned, then send your score. You can correct and send it again: the last score counts.</p></div>'+
+   '<form id="sf" class="card" novalidate><h2><span class="sq" style="background:var(--purple)"></span>Score your answers</h2>';
+  Q.forEach(function(q,i){var k="h"+(i+1),v=S.p[k];h+='<div class="qq"><p class="t"><b>'+(i+1)+'.</b>'+esc(q[1].length>110?q[1].slice(0,107)+"…":q[1])+'</p>'+(S.a[k]?'<p class="ans">'+esc(S.a[k])+'</p>':'')+'<div class="ptrow">';
+    for(var n=0;n<=q[0];n++)h+='<label><input type="radio" name="'+k+'" value="'+n+'"'+(v===n?" checked":"")+'><span>'+n+'</span></label>';
+    h+='</div></div>';});
+  h+='<p class="note" style="margin-top:12px">Total</p><div class="total" id="tot">0 / '+MAX+'</div><p style="margin-top:12px"><button class="btn" type="submit" id="go">Send our score</button></p><div class="status" id="st"></div></form>';
+  $("app").innerHTML=h;var f=$("sf");
+  function tot(){var t=0;Q.forEach(function(q,i){var x=f.querySelector('input[name="h'+(i+1)+'"]:checked');if(x)t+=+x.value;});$("tot").textContent=t+" / "+MAX;return t;}
+  tot();f.addEventListener("change",function(e){S.p[e.target.name]=+e.target.value;save();tot();});
+  f.addEventListener("submit",async function(e){e.preventDefault();var go=$("go");if(go.disabled)return;
+    var p={};Q.forEach(function(q,i){var x=f.querySelector('input[name="h'+(i+1)+'"]:checked');if(x)p["h"+(i+1)]=+x.value;});
+    go.disabled=true;status("info","Sending…");
+    var it={id:S.gid+"-score-"+hex(3),kind:"score",gid:S.gid,group:S.group,points:p,total:tot()};
+    var b=getJ(OUT,[]);b.push(it);putJ(OUT,b);var r=await flush();go.disabled=false;
+    if(r[it.id]==="sent")status("ok","✓ Score sent: "+it.total+" / "+MAX+". Watch the scoreboard!");
+    else if(r[it.id]==="refused")status("bad","The score was not accepted. Please show this screen to a facilitator.");
+    else status("info","No connection yet: your score is saved on this phone and will be sent automatically.");});
+}
+window.addEventListener("online",function(){flush();});
+var reset=new URLSearchParams(location.search).get("new");
+if(reset){S={gid:"",group:"",a:{},p:{},start:0,sent:false,scored:false};save();history.replaceState({},"",location.pathname);}
+if(!S.group||!S.gid)start();else if(S.sent)score(getJ(OUT,[]).length>0);else answers();
+flush();
+})();
+</script>
+</body>
+</html>
