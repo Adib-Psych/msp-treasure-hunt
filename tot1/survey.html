@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>MSP Workshop (ToT 1) · Surveys</title>
+<title>MSP Workshop (ToT 1)</title>
 <style>
 :root{--navy:#0A242D;--teal:#41B7B2;--yellow:#E5C158;--red:#CF5C4E;--green:#66AA6E;--purple:#7C3781;--ink:#22303C;--mute:#5B6B75;--line:#D9E3E6;--bg:#F3F7F8;--tint:#E8F5F4}
 *{box-sizing:border-box}html,body{margin:0}body{font-family:"Aptos","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.45}
@@ -49,6 +49,16 @@ textarea{min-height:90px;resize:vertical}input[type=text]:focus,textarea:focus{o
 .choose a:nth-child(2){border-top-color:var(--green)}.choose a:nth-child(3){border-top-color:var(--purple)}
 .choose b{display:block;font-size:18px;margin-bottom:4px}.choose small{color:var(--mute)}
 .done{text-align:center;padding:30px 20px}.done .big{font-size:44px}.done h2{color:var(--navy)}
+.me{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--tint);border:1.5px solid var(--teal);border-radius:10px;padding:12px 14px}
+.me .who{font-size:17px;font-weight:700;color:var(--navy)}.me .id{font-family:ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:.08em}
+.linkbtn{background:none;border:0;color:var(--purple);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:0}
+.bigid{font-family:ui-monospace,Menlo,monospace;font-size:46px;font-weight:800;letter-spacing:.18em;color:var(--navy);background:var(--tint);border:2px dashed var(--teal);border-radius:12px;padding:10px 18px;display:inline-block;margin:6px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.grid2 label b{display:block;margin-bottom:4px}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.row input{flex:1;min-width:140px}
+.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}.btn.inline{width:auto;padding:11px 18px;font-size:15px}
+.stack>*+*{margin-top:10px}.req{color:var(--red)}
+.daypill{display:inline-block;background:var(--navy);color:#fff;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}.bigid{font-size:38px}}
 footer{max-width:960px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font-size:12.5px}
 @media (max-width:640px){.hd{padding:14px 16px}.hd img{width:44px;height:44px}.hd h1{font-size:17px}main{padding:12px 10px 50px}.card{padding:14px 14px}.idrow{grid-template-columns:1fr}.choose{grid-template-columns:1fr}.lik span{font-size:12px;padding:8px 2px}.scale{gap:4px}.scale label{min-width:30px}.scale span{padding:9px 0}}
 </style>
@@ -64,10 +74,13 @@ footer{max-width:960px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font-
 <script>
 (function(){
 "use strict";
-var EVENT="tot1-nagarkot-2026-12", PID_MAX=12;
-var FS="https://firestore.googleapis.com/v1/projects/mhpss-nepal-hub/databases/(default)/documents";
+var EVENT="tot1-nagarkot-2026-12";
+var PROJ="projects/mhpss-nepal-hub/databases/(default)/documents";
+var FS="https://firestore.googleapis.com/v1/"+PROJ;
 var KEY="AIzaSyBa0Z1SPwkP-vwA6-icqmC1gIfI0aLOaI8";
-var OUT="msptot1-outbox-v1";
+var OUT="msptot1-outbox-v2", REF="msptot1-refused-v1", ME="msptot1-me-v1";
+var ALPH="BCDFGHJKMNPQRSTVWXYZ23456789";   // no vowels (no words), no 0/O/1/I/L
+var DAYS={"2026-12-09":1,"2026-12-10":2,"2026-12-11":3};
 
 var A=["I am confident in my ability to advocate for MHPSS.",
 "I can explain how to integrate MHPSS into humanitarian response planning.",
@@ -112,29 +125,162 @@ var MODS=["Overview of MHPSS","Introduction to the MHPSS Minimum Service Package
 var OPEN=["What did you like about the workshop?","What would you change to improve the workshop?","What other MHPSS-related topics would you like training on?"];
 var C=["I have a better understanding of the MSP.","I feel more confident in my ability to integrate MHPSS into humanitarian programming.","I feel more confident in my ability to advocate for MHPSS.","I feel more confident in my ability to support other actors in using the MSP.","This training has been useful for my work."];
 var LIK=["Strongly disagree","Disagree","Neutral","Agree","Strongly agree"];
-var NAMES={pre:"Pre-workshop survey",post:"Post-workshop survey",eval:"Workshop evaluation"};
+var NAMES={reg:"Registration and attendance",pre:"Pre-workshop survey",post:"Post-workshop survey",eval:"Workshop evaluation"};
 
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+/* ---------- small helpers ---------- */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function getJ(k,d){try{return JSON.parse(localStorage.getItem(k)||"")||d;}catch(e){return d;}}
 function putJ(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-function today(){var d=new Date();return d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});}
-function rid(){var a=new Uint8Array(9);(window.crypto||{getRandomValues:function(x){for(var i=0;i<x.length;i++)x[i]=Math.floor(Math.random()*256);return x;}}).getRandomValues(a);return Array.prototype.map.call(a,function(b){return("0"+b.toString(16)).slice(-2);}).join("");}
+function clean(t,mx){return String(t||"").replace(/\s+/g," ").trim().slice(0,mx);}
+function rand(n){var a=new Uint8Array(n);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(var i=0;i<n;i++)a[i]=Math.floor(Math.random()*256);return a;}
+function hex(n){return Array.prototype.map.call(rand(n),function(b){return("0"+b.toString(16)).slice(-2);}).join("");}
+function newCode(){return Array.prototype.map.call(rand(4),function(b){return ALPH[b%ALPH.length];}).join("");}
+function nptDate(){var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kathmandu",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());return p;}
+function today(){return new Date().toLocaleDateString("en-GB",{timeZone:"Asia/Kathmandu",weekday:"long",day:"numeric",month:"long",year:"numeric"});}
+function dayNo(){return DAYS[nptDate()]||0;}
+function dayLabel(d){return d?("Day "+d):"Test day (outside 9–11 December)";}
+function shortName(full){var w=clean(full,80).split(" ").filter(Boolean);if(!w.length)return "";var f=w[0];return w.length>1?(f+" "+w[w.length-1].charAt(0).toUpperCase()+"."):f;}
+function normCode(t){return String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(-4);}
+function me(){return getJ(ME,null);}
+function setMe(v){putJ(ME,v);}
 
+/* ---------- Firestore writes (create-only) ---------- */
+function S(v){return{stringValue:v};} function I(v){return{integerValue:String(v)};}
+function W(col,id,fields,stamp){return{update:{name:PROJ+"/"+col+"/"+id,fields:fields},updateTransforms:stamp?[{fieldPath:"at",setToServerValue:"REQUEST_TIME"}]:[],currentDocument:{exists:false}};}
+function regWrites(r){
+  var p={event:S(EVENT),code:S(r.code),name:S(r.name),affiliation:S(r.affiliation),clientId:S(r.cid)};
+  if(r.designation)p.designation=S(r.designation); if(r.phone)p.phone=S(r.phone); if(r.email)p.email=S(r.email);
+  return [W("msptot_people",r.code,p,true),W("msptot_pub",r.code,{event:S(EVENT),display:S(r.display),cid:S(r.cid)},false),attWrite(r.code,r.day)];
+}
+function attWrite(code,day){return W("msptot_attendance",code+"-d"+day,{event:S(EVENT),code:S(code),day:I(day)},true);}
+function respWrites(r){
+  var ans={};Object.keys(r.answers).forEach(function(k){var v=r.answers[k];ans[k]=typeof v==="number"?I(v):S(v);});
+  var f={event:S(EVENT),form:S(r.form),clientId:S(r.cid),answers:{mapValue:{fields:ans}}}; if(r.pid)f.pid=S(r.pid);
+  return [W("msptot_responses",r.id,f,true)];
+}
+async function commit(writes){
+  var res=await fetch(FS+":commit?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({writes:writes})});
+  return res.status;
+}
+async function getPub(code){
+  var res=await fetch(FS+"/msptot_pub/"+encodeURIComponent(code)+"?key="+KEY);
+  if(res.status===404)return null; if(!res.ok)throw new Error("HTTP "+res.status);
+  var j=await res.json(); return {display:j.fields.display.stringValue,cid:j.fields.cid?j.fields.cid.stringValue:""};
+}
+/* One item = {id, kind:'reg'|'att'|'resp', ...}. Kept on the phone until the server confirms. */
+async function sendItem(it){
+  if(it.kind==="reg"){
+    for(var n=0;n<6;n++){
+      var s=await commit(regWrites(it));
+      if(s===200)return "sent";
+      if(s===409){var p=null;try{p=await getPub(it.code);}catch(e){return "retry";}
+        if(p&&p.cid===it.cid)return "sent";                 // our own earlier send arrived
+        var m=me(); var old=it.code; it.code=newCode();      // same code taken by someone else: new code
+        if(m&&m.code===old){m.code=it.code;setMe(m);} continue;}
+      if(s===400||s===403)return "refused"; return "retry";
+    }
+    return "retry";
+  }
+  var st=await commit(it.kind==="att"?[attWrite(it.code,it.day)]:respWrites(it));
+  if(st===200||st===409)return "sent"; if(st===400||st===403)return "refused"; return "retry";
+}
+var busy=false;
+async function flush(){
+  if(busy)return {};busy=true;var box=getJ(OUT,[]),left=[],res={};
+  for(var i=0;i<box.length;i++){var it=box[i],s;
+    // a survey waits until its registration has gone through
+    if(it.kind!=="reg"&&left.some(function(x){return x.kind==="reg";})){left.push(it);res[it.id]="retry";continue;}
+    try{s=await sendItem(it);}catch(e){s="retry";}
+    res[it.id]=s;if(s==="retry")left.push(it);else if(s==="refused"){var rf=getJ(REF,[]);rf.push(it);putJ(REF,rf);}}
+  putJ(OUT,left);busy=false;return res;
+}
+function queue(it){var b=getJ(OUT,[]);b.push(it);putJ(OUT,b);}
+function status(id,cls,html){var s=$(id);if(!s)return;s.className="status "+cls;s.innerHTML=html;}
+
+/* ---------- identity card used by the surveys ---------- */
+function meCard(form){
+  var m=me();
+  if(m)return '<div class="me"><div><div class="note" style="margin:0">Answering as</div><div class="who">'+esc(m.display)+' · ID <span class="id">'+esc(m.code)+'</span></div></div><button type="button" class="linkbtn" id="notMe">Not you?</button></div>';
+  return '<div class="stack"><p class="note" style="margin:0">Enter the ID you received at registration. <a href="?f=reg">Not registered yet? Register first.</a></p>'+
+    '<div class="row"><input type="text" id="pid" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. K7QM"><button type="button" class="btn inline" id="chk">Check</button></div><div class="status" id="pidst"></div></div>';
+}
+function wireMe(onChange){
+  var nm=$("notMe"); if(nm)nm.onclick=function(){try{localStorage.removeItem(ME);}catch(e){} onChange();};
+  var ck=$("chk"); if(!ck)return;
+  async function check(){var code=normCode($("pid").value);$("pid").value=code;
+    if(code.length!==4){status("pidst","bad","An ID has four characters, for example K7QM.");return;}
+    status("pidst","info","Checking…");
+    try{var p=await getPub(code);
+      if(!p){status("pidst","bad","This ID is not registered. Please check it, or register first at the registration desk.");return;}
+      setMe({code:code,display:p.display});onChange();
+    }catch(e){status("pidst","bad","No connection: the ID cannot be checked now. Your answers will be checked when they are sent.");
+      setMe({code:code,display:"(not yet checked)"});setTimeout(onChange,1500);}
+  }
+  ck.onclick=check; $("pid").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();check();}});
+}
+
+/* ---------- views ---------- */
 function scale(name,n,lo,hi){var h='<div class="scale" role="radiogroup">';for(var i=1;i<=n;i++)h+='<label><input type="radio" name="'+name+'" value="'+i+'"><span>'+i+'</span></label>';return h+'</div><div class="ends"><span>'+lo+'</span><span>'+hi+'</span></div>';}
 function lik(name){var h='<div class="lik" role="radiogroup">';LIK.forEach(function(t,i){h+='<label><input type="radio" name="'+name+'" value="'+(i+1)+'"><span>'+t+'</span></label>';});return h+'</div>';}
-
 function chooser(){
-  document.getElementById("title").textContent="MSP Workshop (ToT 1) · Surveys";
-  return '<div class="card"><h2><span class="sq"></span>Choose a form</h2><p class="note">Your facilitator will tell you which form to fill in.</p><div class="choose">'+
-   '<a href="?f=pre"><b>Pre-workshop survey</b><small>Day 1, at registration</small></a>'+
+  return '<div class="card"><h2><span class="sq"></span>Choose a form</h2><p class="note">Your facilitator will tell you which form to fill in.</p><div class="choose" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">'+
+   '<a href="?f=reg"><b>Registration and attendance</b><small>Every morning, Day 1 to Day 3</small></a>'+
+   '<a href="?f=pre"><b>Pre-workshop survey</b><small>Day 1, after registration</small></a>'+
    '<a href="?f=post"><b>Post-workshop survey</b><small>Day 3, at the end</small></a>'+
    '<a href="?f=eval"><b>Workshop evaluation</b><small>Day 3, at the end · anonymous</small></a></div></div>';
 }
+function regView(){
+  var m=me(),d=dayNo(),app=$("app");
+  if(m){
+    app.innerHTML='<div class="card"><h2><span class="sq"></span>Attendance</h2><p><span class="daypill">'+esc(dayLabel(d))+'</span> &nbsp;'+esc(today())+'</p>'+
+      '<div class="me"><div><div class="who">'+esc(m.display)+'</div><div>ID <span class="id">'+esc(m.code)+'</span></div></div><button type="button" class="linkbtn" id="notMe">Not you?</button></div>'+
+      '<div class="status" id="st"></div>'+(d===1?'<p style="margin-top:14px"><a class="btn" style="text-align:center;text-decoration:none" href="?f=pre">Go to the pre-workshop survey</a></p>':'')+'</div>';
+    wireMe(regView);
+    var key="msptot1-in-"+m.code+"-"+d, done=getJ(key,false);
+    if(done){status("st","ok","✓ You are checked in for "+esc(dayLabel(d))+".");return;}
+    status("st","info","Checking you in for "+esc(dayLabel(d))+"…");
+    queue({id:"att-"+m.code+"-"+d,kind:"att",code:m.code,day:d});
+    flush().then(function(r){var s=r["att-"+m.code+"-"+d];
+      if(s==="sent"){putJ(key,true);status("st","ok","✓ You are checked in for "+esc(dayLabel(d))+".");}
+      else if(s==="refused")status("st","bad","Check-in was not accepted. Please go to the registration desk.");
+      else status("st","info","No connection yet. Your check-in is saved on this phone and will be sent automatically.");});
+    return;
+  }
+  app.innerHTML='<div class="card"><h2><span class="sq"></span>Registration</h2><p><span class="daypill">'+esc(dayLabel(d))+'</span> &nbsp;'+esc(today())+'</p>'+
+    '<p class="note">Register once, on Day 1. You will receive an ID that links your attendance and your pre- and post-workshop surveys. Your details are used by CMC-Nepal and WHO for the attendance list and the certificates of this workshop.</p>'+
+    '<form id="rf" novalidate><div class="grid2">'+
+    '<label><b>Full name <span class="req">*</span></b><input type="text" name="name" maxlength="80" autocomplete="name"></label>'+
+    '<label><b>Designation <span class="req">*</span></b><input type="text" name="designation" maxlength="80" autocomplete="organization-title"></label>'+
+    '<label><b>Affiliation (organisation) <span class="req">*</span></b><input type="text" name="affiliation" maxlength="120" autocomplete="organization"></label>'+
+    '<label><b>Contact number</b><input type="text" name="phone" maxlength="30" inputmode="tel" autocomplete="tel"></label>'+
+    '<label style="grid-column:1/-1"><b>Email address</b><input type="text" name="email" maxlength="100" inputmode="email" autocomplete="email"></label>'+
+    '</div><p style="margin-top:14px"><button class="btn" type="submit" id="go">Register</button></p><div class="status" id="st"></div></form></div>'+
+    '<div class="card"><h2><span class="sq" style="background:var(--purple)"></span>Already registered on another phone?</h2>'+meCard("reg")+'</div>';
+  wireMe(regView);
+  $("rf").addEventListener("submit",async function(e){
+    e.preventDefault();var f=e.target,go=$("go");if(go.disabled)return;
+    var v={};["name","designation","affiliation","phone","email"].forEach(function(k){v[k]=clean(f[k].value,k==="affiliation"?120:k==="email"?100:k==="phone"?30:80);f[k].classList.remove("miss");});
+    var miss=["name","designation","affiliation"].filter(function(k){return v[k].length<2;});
+    if(v.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email))miss.push("email");
+    if(miss.length){miss.forEach(function(k){f[k].classList.add("miss");});f[miss[0]].focus();status("st","bad","Please complete the fields marked in red.");return;}
+    go.disabled=true;status("st","info","Registering…");
+    var it={id:"reg-"+hex(6),kind:"reg",code:newCode(),cid:hex(9),display:shortName(v.name),day:d,name:v.name,designation:v.designation,affiliation:v.affiliation,phone:v.phone,email:v.email};
+    setMe({code:it.code,display:it.display});queue(it);
+    var r=await flush(),s=r[it.id],m=me();
+    if(s==="refused"){go.disabled=false;try{localStorage.removeItem(ME);}catch(x){}status("st","bad","The registration was not accepted. Please show this screen at the registration desk.");return;}
+    if(s==="sent")putJ("msptot1-in-"+m.code+"-"+d,true);
+    $("app").innerHTML='<div class="card done"><div class="big">✓</div><h2>Welcome, '+esc(m.display)+'</h2><p class="note">Your ID</p><div class="bigid">'+esc(m.code)+'</div>'+
+      '<p class="note">Please take a screenshot or write it down. This phone will remember it.</p>'+
+      (s==="sent"?'<p class="status ok" style="display:block">✓ Registered and checked in for '+esc(dayLabel(d))+'.</p>':'<p class="status info" style="display:block">No connection yet: your registration is saved on this phone and will be sent automatically.</p>')+
+      '<p style="margin-top:14px"><a class="btn" style="text-decoration:none;display:block" href="?f=pre">Next: pre-workshop survey</a></p></div>';
+    window.scrollTo(0,0);
+  });
+}
 function surveyForm(form){
   var h='<form id="f" novalidate><div class="card"><h2><span class="sq"></span>'+NAMES[form]+'</h2>'+
-  '<p class="note">Please answer every question. Your ID number links your pre- and post-workshop answers; your name is not asked. Answers are analysed for the group as a whole.</p>'+
-  '<div class="idrow"><div><label for="pid"><b>ID number</b></label><p class="note" style="margin:2px 0 6px">The number given to you at registration. Please use the same number on Day 1 and Day 3.</p><input type="text" id="pid" name="pid" maxlength="'+PID_MAX+'" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>'+
-  '<div class="d">Date<strong>'+esc(today())+'</strong></div></div></div>';
+  '<p class="note">Please answer every question. Your answers are linked to your registration ID so that the pre- and post-workshop answers can be compared, and are analysed for the group as a whole.</p>'+
+  '<div class="idrow"><div id="idbox">'+meCard(form)+'</div><div class="d">Date<strong>'+esc(today())+'</strong></div></div></div>';
   h+='<div class="card"><h2><span class="sq" style="background:var(--green)"></span>Section A</h2><p class="note">Please rate your level of agreement with each statement, where 1 = strongly disagree and 7 = strongly agree.</p>';
   A.forEach(function(t,i){h+='<div class="q" data-q="a'+(i+1)+'"><p class="t"><b>'+(i+1)+'.</b>'+esc(t)+'</p>'+scale("a"+(i+1),7,"Strongly disagree","Strongly agree")+'</div>';});
   h+='</div><div class="card"><h2><span class="sq" style="background:var(--purple)"></span>Section B</h2><p class="note">Choose the correct answer(s) for the following multiple-choice questions.</p>';
@@ -154,7 +300,6 @@ function evalForm(){
   return h+sendCard()+'</form>';
 }
 function sendCard(){return '<div class="card"><button class="btn" type="submit" id="go">Send</button><div class="status" id="st" role="status"></div></div>';}
-
 function collect(form,f){
   var a={},miss=[];
   function radio(n){var x=f.querySelector('input[name="'+n+'"]:checked');return x?x.value:null;}
@@ -164,63 +309,44 @@ function collect(form,f){
   }else{
     for(var m=1;m<=8;m++){var w=radio("m"+m);if(w)a["m"+m]=+w;else miss.push("m"+m);}
     for(var c=11;c<=15;c++){var z=radio("c"+c);if(z)a["c"+c]=+z;else miss.push("c"+c);}
-    ["q1","q2","q3","q16"].forEach(function(n){var t=f.querySelector('[name="'+n+'"]').value.replace(/\s+/g," ").trim().slice(0,2000);if(t)a[n]=t;});
+    ["q1","q2","q3","q16"].forEach(function(n){var t=clean(f.querySelector('[name="'+n+'"]').value,2000);if(t)a[n]=t;});
   }
   return {a:a,miss:miss};
 }
-function toFields(r){
-  var ans={};Object.keys(r.answers).forEach(function(k){var v=r.answers[k];ans[k]=typeof v==="number"?{integerValue:String(v)}:{stringValue:v};});
-  var f={event:{stringValue:EVENT},form:{stringValue:r.form},clientId:{stringValue:r.clientId},answers:{mapValue:{fields:ans}}};
-  if(r.pid)f.pid={stringValue:r.pid};return f;
-}
-async function sendOne(r){
-  var body={writes:[{update:{name:"projects/mhpss-nepal-hub/databases/(default)/documents/msptot_responses/"+r.id,fields:toFields(r)},updateTransforms:[{fieldPath:"at",setToServerValue:"REQUEST_TIME"}],currentDocument:{exists:false}}]};
-  var res=await fetch(FS+":commit?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-  if(res.ok||res.status===409)return "sent";
-  if(res.status===400||res.status===403)return "refused";
-  return "retry";
-}
-var busy=false,REF="msptot1-refused-v1";
-async function flush(){
-  if(busy)return {};busy=true;var box=getJ(OUT,[]),left=[],res={};
-  for(var i=0;i<box.length;i++){var s;try{s=await sendOne(box[i]);}catch(e){s="retry";}res[box[i].id]=s;
-    if(s==="retry")left.push(box[i]);else if(s==="refused"){var rf=getJ(REF,[]);rf.push(box[i]);putJ(REF,rf);}}
-  putJ(OUT,left);busy=false;return res;
-}
-function status(cls,html){var s=document.getElementById("st");if(!s)return;s.className="status "+cls;s.innerHTML=html;}
 function thanks(form){
-  document.getElementById("app").innerHTML='<div class="card done"><div class="big">✓</div><h2>Thank you. Your '+esc(NAMES[form].toLowerCase())+' has been sent.</h2>'+
-   (form==="pre"?'<p class="note">Please keep your ID number: you will use it again for the post-workshop survey on Day 3.</p>':'')+
-   '<p class="note"><a href="?f='+form+'">Fill in the form again on this phone for another participant</a></p></div>';
+  $("app").innerHTML='<div class="card done"><div class="big">✓</div><h2>Thank you. Your '+esc(NAMES[form].toLowerCase())+' has been sent.</h2>'+
+   (form==="eval"?'<p class="note"><a href="?f=eval">Fill in the evaluation again on this phone for another participant</a></p>':'<p class="note">Sharing this phone with another participant? They tap “Not you?” at the top of the form.</p><p class="note"><a href="?f='+form+'">Back to the form</a></p>')+'</div>';
   window.scrollTo(0,0);
+}
+function formView(form){
+  var app=$("app");
+  app.innerHTML=form==="eval"?evalForm():surveyForm(form);
+  function refreshId(){ $("idbox").innerHTML=meCard(form); wireMe(refreshId); }
+  if(form!=="eval")wireMe(refreshId);
+  var f=$("f");
+  f.addEventListener("change",function(e){var q=e.target.closest(".q");if(q)q.classList.remove("missq");});
+  f.addEventListener("submit",async function(e){
+    e.preventDefault();var go=$("go");if(go.disabled)return;
+    [].forEach.call(f.querySelectorAll(".missq,.miss"),function(x){x.classList.remove("missq","miss");});
+    var c=collect(form,f),first=null,m=me();
+    if(form!=="eval"&&!m){first=$("idbox");status("st","bad","Please enter your registration ID at the top of the form first.");first.scrollIntoView({behavior:"smooth",block:"center"});return;}
+    c.miss.forEach(function(n){var q=f.querySelector('.q[data-q="'+n+'"]');if(q){q.classList.add("missq");first=first||q;}});
+    if(first){status("st","bad","Some answers are missing. They are marked in red.");first.scrollIntoView({behavior:"smooth",block:"center"});return;}
+    go.disabled=true;status("st","info","Sending…");
+    var it={id:form+"-"+hex(9),kind:"resp",form:form,pid:form==="eval"?null:m.code,answers:c.a,cid:hex(9)};
+    queue(it);var r=await flush(),s=r[it.id];
+    if(s==="sent"){thanks(form);return;}
+    if(s==="refused"){go.disabled=false;status("st","bad","The server did not accept the answers"+(form!=="eval"?" (is the ID registered?)":"")+". Please show this screen to a facilitator.");return;}
+    status("st","info","No connection yet. Your answers are saved on this phone and will be sent automatically when the internet is back. Please keep this page open, or open it again later.");
+  });
 }
 function start(){
   var form=new URLSearchParams(location.search).get("f");
-  var app=document.getElementById("app");
-  if(!NAMES[form]){app.innerHTML=chooser();return;}
-  document.getElementById("title").textContent=NAMES[form]+" · MSP Workshop (ToT 1)";
-  document.title=NAMES[form]+" · MSP Workshop (ToT 1)";
-  app.innerHTML=form==="eval"?evalForm():surveyForm(form);
-  var f=document.getElementById("f");
-  f.addEventListener("change",function(e){var q=e.target.closest(".q");if(q)q.classList.remove("missq");});
-  f.addEventListener("submit",async function(e){
-    e.preventDefault();var go=document.getElementById("go");if(go.disabled)return;
-    [].forEach.call(f.querySelectorAll(".missq,.miss"),function(x){x.classList.remove("missq","miss");});
-    var c=collect(form,f),first=null,pid=null;
-    if(form!=="eval"){var p=document.getElementById("pid");pid=p.value.replace(/\s+/g,"").toUpperCase().slice(0,PID_MAX);
-      if(!pid){p.classList.add("miss");first=p;}}
-    c.miss.forEach(function(n){var q=f.querySelector('.q[data-q="'+n+'"]');if(q){q.classList.add("missq");first=first||q;}});
-    if(first){status("bad","Some answers are missing. They are marked in red.");first.scrollIntoView({behavior:"smooth",block:"center"});return;}
-    go.disabled=true;status("info","Sending…");
-    var r={id:form+"-"+rid(),form:form,pid:pid,answers:c.a,clientId:rid()};
-    var box=getJ(OUT,[]);box.push(r);putJ(OUT,box);
-    var res=await flush();
-    if(res[r.id]==="sent"){thanks(form);return;}
-    if(res[r.id]==="refused"){go.disabled=false;status("bad","The server did not accept the answers. Please show this screen to a facilitator.");return;}
-    status("info","No connection yet. Your answers are saved on this phone and will be sent automatically when the internet is back. Please keep this page open, or open it again later.");
-  });
+  if(!NAMES[form]){$("title").textContent="MSP Workshop (ToT 1)";$("app").innerHTML=chooser();return;}
+  $("title").textContent=NAMES[form]+" · MSP Workshop (ToT 1)";document.title=NAMES[form]+" · MSP Workshop (ToT 1)";
+  if(form==="reg")regView();else formView(form);
 }
-window.addEventListener("online",function(){flush().then(function(r){if(Object.keys(r).some(function(k){return r[k]==="sent";}))status("ok","✓ Saved answers have now been sent.");});});
+window.addEventListener("online",function(){flush().then(function(r){if(Object.keys(r).some(function(k){return r[k]==="sent";}))status("st","ok","✓ Saved answers have now been sent.");});});
 start();flush();
 })();
 </script>
