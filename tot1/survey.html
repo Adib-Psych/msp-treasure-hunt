@@ -58,6 +58,9 @@ textarea{min-height:90px;resize:vertical}input[type=text]:focus,textarea:focus{o
 .btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}.btn.inline{width:auto;padding:11px 18px;font-size:15px}
 .stack>*+*{margin-top:10px}.req{color:var(--red)}
 .daypill{display:inline-block;background:var(--navy);color:#fff;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700}
+.clq{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.clq .t{font-weight:700;margin:0 0 4px}
+.clopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 10px}.clopts .opt{margin:4px 0}
+.clq.missq .t{color:var(--red)}#clOther{margin-top:8px}
 @media (max-width:640px){.grid2{grid-template-columns:1fr}.bigid{font-size:38px}}
 footer{max-width:960px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font-size:12.5px}
 @media (max-width:640px){.hd{padding:14px 16px}.hd img{width:44px;height:44px}.hd h1{font-size:17px}main{padding:12px 10px 50px}.card{padding:14px 14px}.idrow{grid-template-columns:1fr}.choose{grid-template-columns:1fr}.lik span{font-size:12px;padding:8px 2px}.scale{gap:4px}.scale label{min-width:30px}.scale span{padding:9px 0}}
@@ -125,6 +128,9 @@ var MODS=["Overview of MHPSS","Introduction to the MHPSS Minimum Service Package
 var OPEN=["What did you like about the workshop?","What would you change to improve the workshop?","What other MHPSS-related topics would you like training on?"];
 var C=["I have a better understanding of the MSP.","I feel more confident in my ability to integrate MHPSS into humanitarian programming.","I feel more confident in my ability to advocate for MHPSS.","I feel more confident in my ability to support other actors in using the MSP.","This training has been useful for my work."];
 var LIK=["Strongly disagree","Disagree","Neutral","Agree","Strongly agree"];
+/* Cluster/sector question at registration (owner decision, 3 Dec 2026): one answer, required. The codes are
+   the values the Firestore rules accept; the registration desk (mhpss-nepal/hub msp-tot.html) uses the same list. */
+var CLUSTERS=[["health","Health"],["protection","Protection"],["cp","Child Protection"],["gbv","Gender-Based Violence"],["shelter","Shelter / CCCM"],["wash","WASH"],["education","Education"],["fsn","Food Security / Nutrition"],["other","Other (please specify)"]];
 var NAMES={reg:"Registration and attendance",pre:"Pre-workshop survey",post:"Post-workshop survey",eval:"Workshop evaluation"};
 
 /* ---------- small helpers ---------- */
@@ -151,6 +157,7 @@ function W(col,id,fields,stamp){return{update:{name:PROJ+"/"+col+"/"+id,fields:f
 function regWrites(r){
   var p={event:S(EVENT),code:S(r.code),name:S(r.name),affiliation:S(r.affiliation),clientId:S(r.cid)};
   if(r.designation)p.designation=S(r.designation); if(r.phone)p.phone=S(r.phone); if(r.email)p.email=S(r.email);
+  if(r.cluster)p.cluster=S(r.cluster); if(r.cluster==="other"&&r.clusterOther)p.clusterOther=S(r.clusterOther);
   return [W("msptot_people",r.code,p,true),W("msptot_pub",r.code,{event:S(EVENT),display:S(r.display),cid:S(r.cid)},false),attWrite(r.code,r.day)];
 }
 function attWrite(code,day){return W("msptot_attendance",code+"-d"+day,{event:S(EVENT),code:S(code),day:I(day)},true);}
@@ -230,6 +237,12 @@ function chooser(){
    '<a href="?f=post"><b>Post-workshop survey</b><small>Day 3, at the end</small></a>'+
    '<a href="?f=eval"><b>Workshop evaluation</b><small>Day 3, at the end · anonymous</small></a></div></div>';
 }
+function clusterQ(){
+  var h='<div class="clq" id="clq" data-q="cluster"><p class="t" id="clqT">Which cluster/sector best describes your work? <span class="req">*</span></p><p class="hint">Mark only one answer.</p>'+
+    '<div class="clopts" role="radiogroup" aria-labelledby="clqT" aria-required="true">';
+  CLUSTERS.forEach(function(c){h+='<label class="opt"><input type="radio" name="cluster" value="'+c[0]+'" required><span>'+esc(c[1])+'</span></label>';});
+  return h+'</div><input type="text" id="clOther" name="clusterOther" maxlength="60" placeholder="Other cluster/sector (short)" aria-label="Other cluster/sector" hidden></div>';
+}
 function regView(){
   var m=me(),d=dayNo(),app=$("app");
   if(m){
@@ -255,17 +268,25 @@ function regView(){
     '<label><b>Affiliation (organisation) <span class="req">*</span></b><input type="text" name="affiliation" maxlength="120" autocomplete="organization"></label>'+
     '<label><b>Contact number</b><input type="text" name="phone" maxlength="30" inputmode="tel" autocomplete="tel"></label>'+
     '<label style="grid-column:1/-1"><b>Email address</b><input type="text" name="email" maxlength="100" inputmode="email" autocomplete="email"></label>'+
-    '</div><p style="margin-top:14px"><button class="btn" type="submit" id="go">Register</button></p><div class="status" id="st"></div></form></div>'+
+    '</div>'+clusterQ()+'<p style="margin-top:14px"><button class="btn" type="submit" id="go">Register</button></p><div class="status" id="st"></div></form></div>'+
     '<div class="card"><h2><span class="sq" style="background:var(--purple)"></span>Already registered on another phone?</h2>'+meCard("reg")+'</div>';
   wireMe(regView);
+  $("rf").addEventListener("change",function(e){if(e.target.name!=="cluster")return;$("clq").classList.remove("missq");
+    var o=$("clOther"),on=e.target.value==="other";o.hidden=!on;if(on)o.focus();else{o.value="";o.classList.remove("miss");}});
   $("rf").addEventListener("submit",async function(e){
     e.preventDefault();var f=e.target,go=$("go");if(go.disabled)return;
     var v={};["name","designation","affiliation","phone","email"].forEach(function(k){v[k]=clean(f[k].value,k==="affiliation"?120:k==="email"?100:k==="phone"?30:80);f[k].classList.remove("miss");});
     var miss=["name","designation","affiliation"].filter(function(k){return v[k].length<2;});
     if(v.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email))miss.push("email");
-    if(miss.length){miss.forEach(function(k){f[k].classList.add("miss");});f[miss[0]].focus();status("st","bad","Please complete the fields marked in red.");return;}
+    var cl=f.querySelector('input[name="cluster"]:checked');v.cluster=cl?cl.value:"";v.clusterOther=v.cluster==="other"?clean($("clOther").value,60):"";
+    $("clq").classList.remove("missq");$("clOther").classList.remove("miss");
+    var clMiss=!v.cluster, otMiss=v.cluster==="other"&&v.clusterOther.length<2;
+    if(clMiss)$("clq").classList.add("missq"); if(otMiss)$("clOther").classList.add("miss");
+    if(miss.length||clMiss||otMiss){miss.forEach(function(k){f[k].classList.add("miss");});
+      if(miss.length)f[miss[0]].focus();else if(otMiss)$("clOther").focus();else $("clq").scrollIntoView({behavior:"smooth",block:"center"});
+      status("st","bad","Please complete the fields marked in red.");return;}
     go.disabled=true;status("st","info","Registering…");
-    var it={id:"reg-"+hex(6),kind:"reg",code:newCode(),cid:hex(9),display:shortName(v.name),day:d,name:v.name,designation:v.designation,affiliation:v.affiliation,phone:v.phone,email:v.email};
+    var it={id:"reg-"+hex(6),kind:"reg",code:newCode(),cid:hex(9),display:shortName(v.name),day:d,name:v.name,designation:v.designation,affiliation:v.affiliation,phone:v.phone,email:v.email,cluster:v.cluster,clusterOther:v.clusterOther};
     setMe({code:it.code,display:it.display});queue(it);
     var r=await flush(),s=r[it.id],m=me();
     if(s==="refused"){go.disabled=false;try{localStorage.removeItem(ME);}catch(x){}status("st","bad","The registration was not accepted. Please show this screen at the registration desk.");return;}
