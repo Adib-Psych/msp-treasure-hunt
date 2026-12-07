@@ -35,7 +35,11 @@ main{max-width:960px;margin:0 auto;padding:18px 16px 60px}
 .opt .l{font-weight:700;color:var(--navy);min-width:16px}
 .hint{font-size:13px;color:var(--purple);font-weight:600;margin:-4px 0 6px}
 .certnote{background:#F3EAF6;border:1px solid #D9BFE2;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:15px;color:var(--ink)}.certnote b{color:var(--purple)}
-.certprev{font-size:13px;color:var(--mute);margin-top:6px}.certprev b{color:var(--navy);font-size:15px}
+
+select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}select:focus{outline:none;border-color:var(--teal)}
+.idblk{display:grid;gap:12px;margin:0 0 14px}.idblk label>b{display:block;margin-bottom:6px}
+.confirm{background:#F7F2F9;border:1px solid #D9BFE2;border-radius:10px;padding:12px 14px}.confirm .shown{font-size:18px;font-weight:700;color:var(--navy);margin:2px 0 8px}
+.confirm .opt{margin-top:6px}.confirm input[type=text]{margin-top:8px}.idblk .miss{border-color:var(--red)!important}.confirm.missq{border-color:var(--red)}
 input[type=text],textarea{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff}
 textarea{min-height:90px;resize:vertical}input[type=text]:focus,textarea:focus{outline:none;border-color:var(--teal)}
 .idrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -133,6 +137,7 @@ var LIK=["Strongly disagree","Disagree","Neutral","Agree","Strongly agree"];
 /* Cluster/sector question at registration (owner decision, 3 Dec 2026): one answer, required. The codes are
    the values the Firestore rules accept; the registration desk (mhpss-nepal/hub msp-tot.html) uses the same list. */
 var CLUSTERS=[["health","Health"],["protection","Protection"],["cp","Child Protection"],["gbv","Gender-Based Violence"],["shelter","Shelter / CCCM"],["wash","WASH"],["education","Education"],["fsn","Food Security / Nutrition"],["other","Other (please specify)"]];
+/*ROSTER*/var ROSTER=[["CBM Global",["Rita Gautam"]],["CMC-Nepal",["Dr Dipika Vidha","Himal Gaire","Samir Kumar Shrestha","Srijana Shrestha","Sumesh Bhattarai"]],["CWIN",[]],["Epidemiology and Disease Control Division (EDCD)",["Dr Pomawati Thapa"]],["Health Emergency Operation Centre (HEOC)",["Gopal Prasad Pandey"]],["KOSHISH",[]],["Mental Hospital",["Sushila Dangol"]],["Ministry of Health and Food Safety",[]],["Ministry of Health, Bagmati Province – Hetauda",["Brish Shahi"]],["Ministry of Social Development, Karnali Province – Health Service Division / Public Health Section",["Mamata Nepal"]],["National Health Education, Information and Communication Centre (NHEICC)",["Shila Shrestha"]],["National Health Training Centre (NHTC)",[]],["Nepalese Association of Clinical Psychologists (NACP)",[]],["Nursing Division and Nursing Association of Nepal (NAN)",["Sharmila Ranjitkar"]],["TPO Nepal",["Jeetendra Rai"]],["Tribhuvan University, Central Department of Psychology",["Sandesh Dhakal"]],["UNFPA",["Katya Castillo"]],["UNICEF",["Upama Malla"]],["Unity in Health",["Sagoon KC"]],["WHO Country Office Nepal",["Dushala Adhikari"]]];/*END ROSTER*/
 var NAMES={reg:"Registration and attendance",pre:"Pre-workshop survey",post:"Post-workshop survey",eval:"Workshop evaluation"};
 
 /* ---------- small helpers ---------- */
@@ -148,7 +153,7 @@ function nptDate(){var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kathman
 function today(){return new Date().toLocaleDateString("en-GB",{timeZone:"Asia/Kathmandu",weekday:"long",day:"numeric",month:"long",year:"numeric"});}
 function dayNo(){return DAYS[nptDate()]||0;}
 function dayLabel(d){return d?("Day "+d):"Test day (outside 9–11 December)";}
-function shortName(full){var w=clean(full,80).split(" ").filter(Boolean);if(!w.length)return "";var f=w[0];return w.length>1?(f+" "+w[w.length-1].charAt(0).toUpperCase()+"."):f;}
+function shortName(full){var w=clean(full,80).replace(/^((dr|prof|mr|mrs|ms)\.?\s+)+/i,"").split(" ").filter(Boolean);if(!w.length)return "";var f=w[0];return w.length>1?(f+" "+w[w.length-1].charAt(0).toUpperCase()+"."):f;}
 function normCode(t){return String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(-4);}
 function me(){return getJ(ME,null);}
 function setMe(v){putJ(ME,v);}
@@ -245,6 +250,37 @@ function clusterQ(){
   CLUSTERS.forEach(function(c){h+='<label class="opt"><input type="radio" name="cluster" value="'+c[0]+'" required><span>'+esc(c[1])+'</span></label>';});
   return h+'</div><input type="text" id="clOther" name="clusterOther" maxlength="60" placeholder="Other cluster/sector (short)" aria-label="Other cluster/sector" hidden></div>';
 }
+function orgOpts(){return ROSTER.map(function(r,i){return '<option value="'+i+'">'+esc(r[0])+'</option>';}).join("");}
+function wireId(){
+  var os=$("orgSel"),oo=$("orgOther"),nl=$("nameLbl"),ns=$("nameSel"),nn=$("nameNew"),cf=$("cfm"),cn=$("cfmName"),nr=$("nameRev");
+  function resetName(){cf.hidden=true;nr.hidden=true;nr.value="";[].forEach.call(document.querySelectorAll('input[name="cfm"]'),function(x){x.checked=false;});cf.classList.remove("missq");}
+  os.addEventListener("change",function(){os.classList.remove("miss");var v=os.value;oo.hidden=v!=="__other";if(v==="__other")oo.focus();else oo.value="";
+    resetName();nn.hidden=true;nn.value="";
+    if(!v){nl.hidden=true;return;}
+    var names=v==="__other"?[]:ROSTER[+v][1];
+    ns.innerHTML=(names.length?'<option value="">Select your name</option>':'')+names.map(function(n,i){return '<option value="'+i+'">'+esc(n)+'</option>';}).join("")+'<option value="__new">My name is not on the list</option>';
+    nl.hidden=false;if(!names.length){ns.value="__new";nn.hidden=false;}});
+  ns.addEventListener("change",function(){ns.classList.remove("miss");resetName();var v=ns.value;nn.hidden=v!=="__new";if(v==="__new"){nn.focus();return;}nn.value="";
+    if(v==="")return;cn.textContent=ROSTER[+os.value][1][+v];cf.hidden=false;});
+  cf.addEventListener("change",function(e){if(e.target.name!=="cfm")return;cf.classList.remove("missq");var rev=e.target.value==="rev";nr.hidden=!rev;
+    if(rev){if(!nr.value)nr.value=cn.textContent;nr.focus();}});
+}
+function idValues(f){
+  var os=$("orgSel"),oo=$("orgOther"),ns=$("nameSel"),nn=$("nameNew"),cf=$("cfm"),nr=$("nameRev"),org="",nm="",bad=null;
+  [os,oo,ns,nn,nr].forEach(function(x){x.classList.remove("miss");});cf.classList.remove("missq");
+  if(!os.value){os.classList.add("miss");bad=bad||os;}
+  else if(os.value==="__other"){org=clean(oo.value,120);if(org.length<2){oo.classList.add("miss");bad=bad||oo;}}
+  else org=ROSTER[+os.value][0];
+  if(os.value){
+    if(!ns.value){ns.classList.add("miss");bad=bad||ns;}
+    else if(ns.value==="__new"){nm=clean(nn.value,80);if(nm.length<2){nn.classList.add("miss");bad=bad||nn;}}
+    else{var c=f.querySelector('input[name="cfm"]:checked');
+      if(!c){cf.classList.add("missq");bad=bad||cf;}
+      else if(c.value==="rev"){nm=clean(nr.value,80);if(nm.length<2){nr.classList.add("miss");bad=bad||nr;}}
+      else nm=ROSTER[+os.value][1][+ns.value];}
+  }
+  f["name"].value=nm;f["affiliation"].value=org;return bad;
+}
 function regView(){
   var m=me(),d=dayNo(),app=$("app");
   if(m){
@@ -264,29 +300,37 @@ function regView(){
   }
   app.innerHTML='<div class="card"><h2><span class="sq"></span>Registration</h2><p><span class="daypill">'+esc(dayLabel(d))+'</span> &nbsp;'+esc(today())+'</p>'+
     '<p class="note">Register once, on Day 1. You will receive an ID that links your attendance and your pre- and post-workshop surveys. Your details are used by CMC-Nepal and WHO for the attendance list and the certificates of this workshop.</p>'+
-    '<form id="rf" novalidate><p class="certnote" id="certnote"><b>Please check the spelling of your name.</b> It will be printed on your certificate exactly as you type it here: your full name, without abbreviations (for example, Prasad rather than Psd).</p><div class="grid2">'+
-    '<label><b>Full name <span class="req">*</span></b><input type="text" name="name" maxlength="80" autocomplete="name"><span class="certprev" id="certprev" hidden>On your certificate: <b id="certname"></b></span></label>'+
+    '<form id="rf" novalidate><p class="certnote" id="certnote"><b>Please check how your name will appear on your certificate.</b> Choose your organisation and your name, then confirm it or write it the way you would like it printed, for example with your title and full name.</p>'+
+    '<div class="idblk"><label><b>Organisation <span class="req">*</span></b><select id="orgSel"><option value="">Select your organisation</option>'+orgOpts()+'<option value="__other">My organisation is not listed</option></select>'+
+    '<input type="text" id="orgOther" maxlength="120" placeholder="Name of your organisation" aria-label="Name of your organisation" hidden></label>'+
+    '<label id="nameLbl" hidden><b>Your name <span class="req">*</span></b><select id="nameSel"></select>'+
+    '<input type="text" id="nameNew" maxlength="80" autocomplete="name" placeholder="Your name as it should appear on your certificate" aria-label="Your name as it should appear on your certificate" hidden></label>'+
+    '<div class="confirm" id="cfm" hidden><div class="note" style="margin:0">Your certificate will read</div><div class="shown" id="cfmName"></div>'+
+    '<label class="opt"><input type="radio" name="cfm" value="ok"><span>This is correct</span></label>'+
+    '<label class="opt"><input type="radio" name="cfm" value="rev"><span>I would like to revise it</span></label>'+
+    '<input type="text" id="nameRev" maxlength="80" aria-label="Your name as it should appear on your certificate" hidden></div>'+
+    '<input type="hidden" name="name"><input type="hidden" name="affiliation"></div><div class="grid2">'+
     '<label><b>Designation <span class="req">*</span></b><input type="text" name="designation" maxlength="80" autocomplete="organization-title"></label>'+
-    '<label><b>Affiliation (organisation) <span class="req">*</span></b><input type="text" name="affiliation" maxlength="120" autocomplete="organization"></label>'+
     '<label><b>Contact number</b><input type="text" name="phone" maxlength="30" inputmode="tel" autocomplete="tel"></label>'+
     '<label style="grid-column:1/-1"><b>Email address</b><input type="text" name="email" maxlength="100" inputmode="email" autocomplete="email"></label>'+
     '</div>'+clusterQ()+'<p style="margin-top:14px"><button class="btn" type="submit" id="go">Register</button></p><div class="status" id="st"></div></form></div>'+
     '<div class="card"><h2><span class="sq" style="background:var(--purple)"></span>Already registered on another phone?</h2>'+meCard("reg")+'</div>';
   wireMe(regView);
-  $("rf").querySelector('input[name="name"]').addEventListener("input",function(){var t=clean(this.value,80);$("certprev").hidden=!t;$("certname").textContent=t;});
+  wireId();
   $("rf").addEventListener("change",function(e){if(e.target.name!=="cluster")return;$("clq").classList.remove("missq");
     var o=$("clOther"),on=e.target.value==="other";o.hidden=!on;if(on)o.focus();else{o.value="";o.classList.remove("miss");}});
   $("rf").addEventListener("submit",async function(e){
     e.preventDefault();var f=e.target,go=$("go");if(go.disabled)return;
+    var idMiss=idValues(f);
     var v={};["name","designation","affiliation","phone","email"].forEach(function(k){v[k]=clean(f[k].value,k==="affiliation"?120:k==="email"?100:k==="phone"?30:80);f[k].classList.remove("miss");});
-    var miss=["name","designation","affiliation"].filter(function(k){return v[k].length<2;});
+    var miss=["designation"].filter(function(k){return v[k].length<2;});
     if(v.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email))miss.push("email");
     var cl=f.querySelector('input[name="cluster"]:checked');v.cluster=cl?cl.value:"";v.clusterOther=v.cluster==="other"?clean($("clOther").value,60):"";
     $("clq").classList.remove("missq");$("clOther").classList.remove("miss");
     var clMiss=!v.cluster, otMiss=v.cluster==="other"&&v.clusterOther.length<2;
     if(clMiss)$("clq").classList.add("missq"); if(otMiss)$("clOther").classList.add("miss");
-    if(miss.length||clMiss||otMiss){miss.forEach(function(k){f[k].classList.add("miss");});
-      if(miss.length)f[miss[0]].focus();else if(otMiss)$("clOther").focus();else $("clq").scrollIntoView({behavior:"smooth",block:"center"});
+    if(idMiss||miss.length||clMiss||otMiss){miss.forEach(function(k){f[k].classList.add("miss");});
+      if(idMiss)idMiss.focus?idMiss.focus():idMiss.scrollIntoView({behavior:"smooth",block:"center"});else if(miss.length)f[miss[0]].focus();else if(otMiss)$("clOther").focus();else $("clq").scrollIntoView({behavior:"smooth",block:"center"});
       status("st","bad","Please complete the fields marked in red.");return;}
     go.disabled=true;status("st","info","Registering…");
     var it={id:"reg-"+hex(6),kind:"reg",code:newCode(),cid:hex(9),display:shortName(v.name),day:d,name:v.name,designation:v.designation,affiliation:v.affiliation,phone:v.phone,email:v.email,cluster:v.cluster,clusterOther:v.clusterOther};

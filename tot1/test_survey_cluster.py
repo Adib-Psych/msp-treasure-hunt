@@ -27,7 +27,7 @@ class ClusterQuestion(unittest.TestCase):
         self.assertIn("Mark only one answer.", PAGE)
         # submit is refused without an answer, and "Other" needs a short text
         self.assertIn("var clMiss=!v.cluster, otMiss=v.cluster===\"other\"&&v.clusterOther.length<2;", PAGE)
-        self.assertIn("if(miss.length||clMiss||otMiss)", PAGE)
+        self.assertIn("if(idMiss||miss.length||clMiss||otMiss)", PAGE)
 
     def test_answer_written_to_registration_record(self):
         self.assertIn("if(r.cluster)p.cluster=S(r.cluster); if(r.cluster===\"other\"&&r.clusterOther)p.clusterOther=S(r.clusterOther);", PAGE)
