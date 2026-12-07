@@ -34,6 +34,8 @@ main{max-width:960px;margin:0 auto;padding:18px 16px 60px}
 .opt:has(input:checked){border-color:var(--teal);background:var(--tint)}
 .opt .l{font-weight:700;color:var(--navy);min-width:16px}
 .hint{font-size:13px;color:var(--purple);font-weight:600;margin:-4px 0 6px}
+.certnote{background:#F3EAF6;border:1px solid #D9BFE2;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:15px;color:var(--ink)}.certnote b{color:var(--purple)}
+.certprev{font-size:13px;color:var(--mute);margin-top:6px}.certprev b{color:var(--navy);font-size:15px}
 input[type=text],textarea{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff}
 textarea{min-height:90px;resize:vertical}input[type=text]:focus,textarea:focus{outline:none;border-color:var(--teal)}
 .idrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -262,8 +264,8 @@ function regView(){
   }
   app.innerHTML='<div class="card"><h2><span class="sq"></span>Registration</h2><p><span class="daypill">'+esc(dayLabel(d))+'</span> &nbsp;'+esc(today())+'</p>'+
     '<p class="note">Register once, on Day 1. You will receive an ID that links your attendance and your pre- and post-workshop surveys. Your details are used by CMC-Nepal and WHO for the attendance list and the certificates of this workshop.</p>'+
-    '<form id="rf" novalidate><div class="grid2">'+
-    '<label><b>Full name <span class="req">*</span></b><input type="text" name="name" maxlength="80" autocomplete="name"></label>'+
+    '<form id="rf" novalidate><p class="certnote" id="certnote"><b>Please check the spelling of your name.</b> It will be printed on your certificate exactly as you type it here: your full name, without abbreviations (for example, Prasad rather than Psd).</p><div class="grid2">'+
+    '<label><b>Full name <span class="req">*</span></b><input type="text" name="name" maxlength="80" autocomplete="name"><span class="certprev" id="certprev" hidden>On your certificate: <b id="certname"></b></span></label>'+
     '<label><b>Designation <span class="req">*</span></b><input type="text" name="designation" maxlength="80" autocomplete="organization-title"></label>'+
     '<label><b>Affiliation (organisation) <span class="req">*</span></b><input type="text" name="affiliation" maxlength="120" autocomplete="organization"></label>'+
     '<label><b>Contact number</b><input type="text" name="phone" maxlength="30" inputmode="tel" autocomplete="tel"></label>'+
@@ -271,6 +273,7 @@ function regView(){
     '</div>'+clusterQ()+'<p style="margin-top:14px"><button class="btn" type="submit" id="go">Register</button></p><div class="status" id="st"></div></form></div>'+
     '<div class="card"><h2><span class="sq" style="background:var(--purple)"></span>Already registered on another phone?</h2>'+meCard("reg")+'</div>';
   wireMe(regView);
+  $("rf").querySelector('input[name="name"]').addEventListener("input",function(){var t=clean(this.value,80);$("certprev").hidden=!t;$("certname").textContent=t;});
   $("rf").addEventListener("change",function(e){if(e.target.name!=="cluster")return;$("clq").classList.remove("missq");
     var o=$("clOther"),on=e.target.value==="other";o.hidden=!on;if(on)o.focus();else{o.value="";o.classList.remove("miss");}});
   $("rf").addEventListener("submit",async function(e){
@@ -291,7 +294,7 @@ function regView(){
     var r=await flush(),s=r[it.id],m=me();
     if(s==="refused"){go.disabled=false;try{localStorage.removeItem(ME);}catch(x){}status("st","bad","The registration was not accepted. Please show this screen at the registration desk.");return;}
     if(s==="sent")putJ("msptot1-in-"+m.code+"-"+d,true);
-    $("app").innerHTML='<div class="card done"><div class="big">✓</div><h2>Welcome, '+esc(m.display)+'</h2><p class="note">Your ID</p><div class="bigid">'+esc(m.code)+'</div>'+
+    $("app").innerHTML='<div class="card done"><div class="big">✓</div><h2>Welcome, '+esc(m.display)+'</h2><p class="certnote" style="text-align:left">Name on your certificate: <b>'+esc(v.name)+'</b><br>If this is not correct, please tell the registration desk today.</p><p class="note">Your ID</p><div class="bigid">'+esc(m.code)+'</div>'+
       '<p class="note">Please take a screenshot or write it down. This phone will remember it.</p>'+
       (s==="sent"?'<p class="status ok" style="display:block">✓ Registered and checked in for '+esc(dayLabel(d))+'.</p>':'<p class="status info" style="display:block">No connection yet: your registration is saved on this phone and will be sent automatically.</p>')+
       '<p style="margin-top:14px"><a class="btn" style="text-decoration:none;display:block" href="?f=pre">Next: pre-workshop survey</a></p></div>';
