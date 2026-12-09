@@ -158,7 +158,7 @@ function score(pending){
   var h='<div class="card"><h2><span class="sq"></span>Answers sent</h2>'+(pending?'<p class="status info" style="display:block">No connection yet: your answers are saved on this phone and will be sent automatically.</p>':'<p class="status ok" style="display:block">✓ Your answers have been sent.</p>')+
    '<p class="note">Now follow the answers in plenary. After each answer, mark the points your group earned, then send your score. You can correct and send it again: the last score counts.</p></div>'+
    '<form id="sf" class="card" novalidate><h2><span class="sq" style="background:var(--purple)"></span>Score your answers</h2>';
-  Q.forEach(function(q,i){var k="h"+(i+1),v=S.p[k];h+='<div class="qq"><p class="t"><b>'+(i+1)+'.</b>'+esc(q[1].length>110?q[1].slice(0,107)+"…":q[1])+'</p>'+(S.a[k]?'<p class="ans">'+esc(S.a[k])+'</p>':'')+'<div class="ptrow">';
+  Q.forEach(function(q,i){var k="h"+(i+1),v=S.p[k];h+='<div class="qq"><p class="t"><b>'+(i+1)+'.</b>'+esc(q[1])+'</p>'+(S.a[k]?'<p class="ans">'+esc(S.a[k])+'</p>':'')+'<div class="ptrow">';
     for(var n=0;n<=q[0];n++)h+='<label><input type="radio" name="'+k+'" value="'+n+'"'+(v===n?" checked":"")+'><span>'+n+'</span></label>';
     h+='</div></div>';});
   h+='<p class="note" style="margin-top:12px">Total</p><div class="total" id="tot">0 / '+MAX+'</div><p style="margin-top:12px"><button class="btn" type="submit" id="go">Send our score</button></p><div class="status" id="st"></div></form>';
