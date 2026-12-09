@@ -70,6 +70,39 @@ textarea{min-height:90px;resize:vertical}input[type=text]:focus,textarea:focus{o
 @media (max-width:640px){.grid2{grid-template-columns:1fr}.bigid{font-size:38px}}
 footer{max-width:960px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font-size:12.5px}
 @media (max-width:640px){.hd{padding:14px 16px}.hd img{width:44px;height:44px}.hd h1{font-size:17px}main{padding:12px 10px 50px}.card{padding:14px 14px}.idrow{grid-template-columns:1fr}.choose{grid-template-columns:1fr}.lik span{font-size:12px;padding:8px 2px}.scale{gap:4px}.scale label{min-width:30px}.scale span{padding:9px 0}}
+/* 9 Dec 2026: visual refresh only (layout, colour, spacing); markup and script unchanged */
+:root{--bg:#EEF4F8;--tint:#E6F4F3;--act:#1E857F}
+main{padding-top:22px}
+.card{border:0;border-radius:16px;box-shadow:0 1px 2px rgba(10,36,45,.05),0 6px 18px rgba(10,36,45,.06);padding:22px 24px}
+.card h2{font-size:19px;display:flex;align-items:center}.card h2 .sq{width:6px;height:22px;border-radius:3px;margin-right:10px;flex:none}
+.note{line-height:1.5}
+.q{padding:18px 0}
+.q .t{display:flex;gap:10px;align-items:flex-start;line-height:1.4}
+.q .t b{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;padding:0 7px;border-radius:13px;background:var(--tint);color:var(--act);font-size:13.5px;margin:0}
+.scale{gap:8px}
+.scale span{border-radius:10px;padding:12px 0;background:#F7FAFB;border-color:#D3DFE3;transition:background .12s,border-color .12s,transform .12s,box-shadow .12s}
+.scale label:hover span{border-color:var(--teal);background:#fff}
+.scale input:checked+span{background:var(--act);border-color:var(--act);color:#fff;box-shadow:0 3px 8px rgba(30,133,127,.3);transform:translateY(-1px)}
+.ends{font-size:12px;margin-top:8px}
+.lik span{border-radius:10px;background:#F7FAFB;border-color:#D3DFE3}
+.lik input:checked+span{background:var(--act);border-color:var(--act);box-shadow:0 3px 8px rgba(30,133,127,.3)}
+.opt{border-radius:10px;padding:11px 14px;border-color:#D3DFE3;transition:background .12s,border-color .12s}
+.opt:hover{border-color:var(--teal);background:#FAFDFD}
+.opt input{accent-color:var(--act)}
+.opt:has(input:checked){border-color:var(--act);background:var(--tint);box-shadow:inset 3px 0 0 var(--act)}
+input[type=text],textarea,select{border-radius:10px;padding:12px 14px;background:#FAFCFD;border-color:#D3DFE3}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--act);background:#fff;box-shadow:0 0 0 3px #D3EFED}
+.certnote,.confirm{border-radius:12px}
+.btn{background:var(--act);border-radius:12px;box-shadow:0 4px 12px rgba(30,133,127,.28);transition:transform .1s,box-shadow .1s}
+.btn:hover:not(:disabled){box-shadow:0 6px 16px rgba(30,133,127,.34);transform:translateY(-1px)}
+.btn.sec{background:#fff;color:var(--act);border-color:var(--act);box-shadow:none}
+.daypill{background:var(--act)}
+.me{border-radius:12px;border-color:var(--act)}
+.bigid{border-color:var(--act)}
+.choose a{border-radius:14px;box-shadow:0 1px 2px rgba(10,36,45,.05),0 6px 18px rgba(10,36,45,.06);border-color:transparent}
+.status{border-radius:10px}
+@media (max-width:640px){.card{padding:16px 15px;border-radius:14px}.scale{gap:5px}.scale span{padding:11px 0}.q .t b{min-width:24px;height:24px}}
+.q:has(input:checked) .t b{background:var(--act);color:#fff}
 </style>
 </head>
 <body>
