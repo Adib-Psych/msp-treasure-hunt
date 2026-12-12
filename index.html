@@ -21,6 +21,7 @@ html,body{min-height:100%}
 body{font-family:var(--body);background:var(--bg);color:var(--ink);font-size:17px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 .top{background:var(--deep);color:#fff;padding:14px max(16px,env(safe-area-inset-left)) 12px max(16px,env(safe-area-inset-right));padding-top:calc(14px + env(safe-area-inset-top));position:sticky;top:0;z-index:5}
 .top .row{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
+.lg{width:34px;height:34px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center}.lg img{width:28px;height:28px;display:block}
 .brand{font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:15px;color:#A9CFD2;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand b{color:#fff;font-weight:600}
 .timer{font-family:var(--display);font-size:20px;background:rgba(255,255,255,.1);border-radius:8px;padding:3px 10px;font-variant-numeric:tabular-nums}
@@ -85,9 +86,10 @@ input[type=text]:focus{outline:none;border-color:var(--blue)}
 a{color:var(--blue)}
 @media (prefers-reduced-motion:no-preference){.card,.hero{animation:in .25s ease-out}@keyframes in{from{transform:translateY(6px);opacity:.6}to{transform:none;opacity:1}}}
 </style>
+<link rel="icon" type="image/svg+xml" href="https://msp-nepal.github.io/shell/msp-logo.svg">
 </head>
 <body>
-<div class="top"><div class="row"><div class="brand"><b>MSP Treasure Hunt</b> · Nepal edition</div><div class="timer" id="timer" hidden></div></div><div class="dots" id="dots" hidden></div></div>
+<div class="top"><div class="row"><span class="lg"><img src="https://msp-nepal.github.io/shell/msp-logo.svg" alt="MHPSS MSP logo" width="26" height="26"></span><div class="brand"><b>MSP Treasure Hunt</b> · Nepal edition</div><div class="timer" id="timer" hidden></div></div><div class="dots" id="dots" hidden></div></div>
 <main id="app"></main>
 <script src="events.js"></script>
 <script src="sets/msp-core.js"></script>
