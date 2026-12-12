@@ -9,11 +9,11 @@ window.HUNT_SET = {
  minutes: 35,
  source: 'Questions adapted from the IASC MSP Workshop Facilitator Manual (2024), Annex 5, with two questions added for Nepal. Points follow the facilitator answer key.',
  SEC: {
-  1:{c:'#1671B9',n:'Section 1 · Coordination and assessment'},
-  2:{c:'#913694',n:'Section 2 · Essential components'},
-  3:{c:'#068674',n:'Section 3 · Programme activities'},
-  4:{c:'#DD5D51',n:'Section 4 · Specific settings'},
-  0:{c:'#2B9FD2',n:'Introduction and key considerations'}
+  1:{c:'#41B7B2',t:'#0A242D',n:'Section 1 · Coordination and assessment'},
+  2:{c:'#7C3781',n:'Section 2 · Essential components'},
+  3:{c:'#66AA6E',t:'#0A242D',n:'Section 3 · Programme activities'},
+  4:{c:'#CF5C4E',n:'Section 4 · Specific settings'},
+  0:{c:'#0A242D',n:'Introduction and key considerations'}
 },
  Q: [
  {sec:3,pts:2,type:'one',q:'How many MHPSS activities is the Health sector well placed to deliver?',

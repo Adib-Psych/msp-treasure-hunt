@@ -3,74 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MSP Treasure Hunt · live scores</title>
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<title>Treasure hunt · live scores · MSP Nepal</title>
+<!-- One scoreboard for every MSP session (12 Dec 2026): ?e=<session id from events.js>; reads hunt_scores in
+     Firebase project msp-nepal (group names and points only, no personal data). Look: MSP Nepal design system. -->
+<link rel="stylesheet" href="https://msp-nepal.github.io/shell/shell.css">
 <style>
-/* One scoreboard for every MSP session (12 Dec 2026): ?e=<session id from events.js>; reads hunt_scores in
-   Firebase project msp-nepal (group names and points only, no personal data). Layout: projector board. */
-:root{--ink:#0f2a33;--muted:#5b6f77;--bg:#eef3f5;--card:#fff;--line:#d9e3e7;--deep:#00313C;--blue:#1671B9;--navy:#1A497D;--sky:#2B9FD2;--purple:#913694;--coral:#DD5D51;--gold:#2B9FD2;--pine:#068674;
---display:"Oswald","Arial Narrow",Arial,sans-serif;--body:"Source Sans 3","Segoe UI",Helvetica,Arial,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-body{font-family:var(--body);background:var(--bg);color:var(--ink)}
-header{background:var(--deep);color:#fff;padding:18px max(16px,3vw);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
-.kick{font-family:var(--display);letter-spacing:.14em;text-transform:uppercase;font-size:14px;color:#9fdcf3}
-h1{font-family:var(--display);font-weight:600;font-size:clamp(26px,3.2vw,40px);line-height:1.05}
-.ctl{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.ctl button{font:inherit;font-weight:700;border:2px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:10px;padding:8px 14px;cursor:pointer}
-.ctl button.on{background:#fff;color:var(--deep);border-color:#fff}
-.live{font-size:14px;color:#cfe6ee;display:flex;gap:8px;align-items:center}
-.live i{width:10px;height:10px;border-radius:50%;background:#6FB477;box-shadow:0 0 0 0 rgba(111,180,119,.6);animation:p 2s infinite}
-@keyframes p{70%{box-shadow:0 0 0 10px rgba(111,180,119,0)}100%{box-shadow:0 0 0 0 rgba(111,180,119,0)}}
-@media (prefers-reduced-motion:reduce){.live i{animation:none}}
-main{padding:20px max(16px,3vw);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px}
-@media (max-width:900px){main{grid-template-columns:1fr}}
-.card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 1px 0 var(--line),0 8px 24px rgba(0,49,60,.06);min-width:0}
-h2{font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:.04em;margin-bottom:12px;color:var(--deep)}
+.bar0{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 16px}
+.live{font-size:14px;color:var(--msp-mute);display:flex;gap:8px;align-items:center}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--msp-green)}
+.ev{font:inherit;font-size:15px;border:1.5px solid var(--msp-line);border-radius:10px;background:#fff;color:var(--msp-navy);padding:7px 10px}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--msp-mute)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px}
+@media (max-width:1100px){.cols{grid-template-columns:1fr}}
 .rank{display:grid;gap:10px}
-.r{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:#f5f8f9}
-.r .pos{font-family:var(--display);font-size:26px;color:var(--muted);text-align:center}
-.r.first{background:#e8f4fb;outline:2px solid var(--sky)}
-.r.first .pos{color:var(--sky)}
-.r .g{font-weight:700;font-size:20px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.r .meta{font-size:13px;color:var(--muted)}
-.r .sc{font-family:var(--display);font-size:34px;font-variant-numeric:tabular-nums;color:var(--deep)}
-.r .sc small{font-size:16px;color:var(--muted)}
-.r .bar{grid-column:2/4;height:7px;border-radius:4px;background:#e3eaed;overflow:hidden}
-.r .bar span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--pine))}
-.empty{color:var(--muted);padding:24px 8px;text-align:center}
+.r{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--msp-soft)}
+.r .pos{font-size:26px;font-weight:800;color:var(--msp-mute);text-align:center}
+.r.first{background:#E4F4F3;outline:2px solid var(--msp-teal)}
+.r.first .pos{color:var(--msp-teal-d)}
+.r .g{font-weight:800;font-size:20px;color:var(--msp-navy);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .meta{font-size:13px;color:var(--msp-mute)}
+.r .sc{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--msp-navy)}
+.r .sc small{font-size:16px;color:var(--msp-mute);font-weight:600}
+.r .bar{grid-column:2/4;height:8px;border-radius:4px;background:#DCE8EB;overflow:hidden}
+.r .bar span{display:block;height:100%;background:var(--msp-teal)}
+.empty{color:var(--msp-mute);padding:24px 8px;text-align:center}
 .tw{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
-th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);font-size:16px}
-th{font-family:var(--display);font-weight:400;color:var(--muted);font-size:14px;letter-spacing:.04em}
-td.gn{text-align:left;font-weight:700;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-td.c{font-weight:700;border-radius:6px}
-.full{background:#e1f3ec;color:var(--pine)} .part{background:#e3f1fa;color:#1A497D} .zero{background:#fdeceb;color:#b5473c}
-tr.avg td{font-weight:700;background:#f1f6fa}
-.foot{grid-column:1/-1;color:var(--muted);font-size:13px}
-.ab{font:inherit;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--navy);border-radius:10px;padding:8px 14px;cursor:pointer}
-.ab:hover{border-color:var(--blue)}
-.ev{font:inherit;font-size:15px;border-radius:10px;border:2px solid rgba(255,255,255,.25);background:transparent;color:#fff;padding:7px 10px}
-.ev option{color:#0f2a33}
+th,td{padding:8px 6px;text-align:center;border-bottom:1px solid #EDF2F4;font-size:15.5px}
+th{font-size:12.5px;font-weight:800;letter-spacing:.04em;color:var(--msp-mute);background:var(--msp-soft)}
+td.gn{text-align:left;font-weight:800;color:var(--msp-navy);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.c{font-weight:800}
+.full{background:#E3F2E4;color:#3E7A45}.part{background:#E4F4F3;color:var(--msp-teal-d)}.zero{background:#F9E4E1;color:#A8463B}
+tr.avg td{font-weight:800;background:var(--msp-soft)}
 </style>
-<script src="https://msp-nepal.github.io/shell/menu.js" defer></script>
 </head>
-<body>
-<header>
-  <div><div class="kick" id="kick">MSP Treasure Hunt</div><h1>Treasure Hunt: live scores</h1></div>
-  <div class="ctl">
-    <span class="live" id="live"><i></i><span id="st">Connecting…</span></span>
+<body class="msp">
+<script src="https://msp-nepal.github.io/shell/menu.js"></script>
+<main class="msp-main">
+  <span class="msp-eyebrow" id="kick">Treasure hunt</span>
+  <h1 class="msp-h1">Treasure hunt · live scores</h1>
+  <div class="bar0">
+    <span class="live"><i></i><span id="st">Connecting…</span></span>
     <select class="ev" id="ev" aria-label="Session"></select>
-    <label style="display:flex;gap:6px;align-items:center;font-size:14px;color:#cfe6ee"><input type="checkbox" id="hidetest" checked> Hide “test”</label>
+    <label class="chk"><input type="checkbox" id="hidetest" checked> Hide groups named “test”</label>
   </div>
-</header>
-<main>
-  <section class="card"><h2>Ranking</h2><div class="rank" id="rank"><div class="empty">Scores appear here as groups submit.</div></div></section>
-  <section class="card"><h2>Points per question</h2><div class="tw"><table id="tbl"></table></div></section>
-  <p class="foot">Refreshes every 10 seconds. If a group submits twice, its latest submission counts.</p>
+  <div class="cols">
+    <section class="msp-card"><h2 class="msp-h2" style="margin-bottom:12px">Ranking</h2><div class="rank" id="rank"><div class="empty">Scores appear here as groups submit.</div></div></section>
+    <section class="msp-card"><h2 class="msp-h2" style="margin-bottom:12px">Points per question</h2><div class="tw"><table id="tbl"></table></div></section>
+  </div>
+  <p class="msp-note">Refreshes every 10 seconds. If a group submits twice, its latest submission counts.</p>
 </main>
 <script src="events.js"></script>
 <script src="sets/msp-core.js"></script>
@@ -92,7 +74,7 @@ function latest(rows,hideTest){const by={};rows.forEach(r=>{if(hideTest&&/test/i
 // LATEST END
 function render(rows){
   const L=latest(rows,ht.checked);
-  document.getElementById('kick').textContent=(EVS[ev]||{}).label||ev;
+  document.getElementById('kick').textContent=(EVS[ev]||{}).label||ev||'No session';
   const rank=document.getElementById('rank');
   rank.innerHTML=L.length?L.map((r,i)=>`<div class="r${i===0?' first':''}"><div class="pos">${i+1}</div><div style="min-width:0"><div class="g">${esc(r.group)}</div><div class="meta">${Math.round((r.secs||0)/60)} min${r.bonus?' · +'+r.bonus+' bonus':''}</div></div><div class="sc">${r.score}<small> / ${r.max}</small></div><div class="bar"><span style="width:${r.max?Math.round(100*r.score/r.max):0}%"></span></div></div>`).join(''):'<div class="empty">Scores appear here as groups submit.</div>';
   const head='<tr><th style="text-align:left">Group</th>'+LAB.map(l=>`<th>${l}</th>`).join('')+'<th>Total</th></tr>';

@@ -7,12 +7,13 @@
 <title>Treasure hunt scoreboard · MSP Workshop (ToT 1)</title>
 <style>
 :root{--navy:#0A242D;--teal:#41B7B2;--yellow:#E5C158;--red:#CF5C4E;--green:#66AA6E;--purple:#7C3781;--ink:#22303C;--mute:#5B6B75;--line:#D9E3E6;--bg:#F3F7F8}
-*{box-sizing:border-box}body{margin:0;font-family:"Aptos","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--navy);color:#fff;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;font-family:"Aptos","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.band{display:none}
 .band{display:flex;height:8px}.band i{flex:1}
 .hd{display:flex;align-items:center;gap:16px;padding:20px clamp(16px,4vw,48px) 10px}
 .hd img{width:64px;height:64px}.hd h1{margin:0;font-size:clamp(24px,3.4vw,42px)}.hd p{margin:2px 0 0;color:#BFD8DB;font-size:clamp(13px,1.4vw,17px)}
-main{padding:10px clamp(16px,4vw,48px) 40px}
-.meta{color:#9FC3C7;font-size:14px;margin:0 0 14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+
+.meta{color:var(--mute);font-size:14px;margin:0 0 14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 .meta label{cursor:pointer}
 .row{display:grid;grid-template-columns:64px 1fr auto;gap:16px;align-items:center;background:#fff;color:var(--ink);border-radius:14px;padding:12px 18px;margin:0 0 10px;border-left:10px solid var(--c,#41B7B2)}
 .rk{font-size:clamp(26px,3vw,40px);font-weight:800;color:var(--navy);text-align:center}
@@ -20,17 +21,21 @@ main{padding:10px clamp(16px,4vw,48px) 40px}
 .sub{font-size:14px;color:var(--mute);font-weight:400}
 .sc{font-size:clamp(30px,3.6vw,52px);font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}.sc small{font-size:.45em;color:var(--mute)}
 .barw{grid-column:2/4;height:10px;background:#E6EEF0;border-radius:99px;overflow:hidden}.barw i{display:block;height:100%;background:var(--c,#41B7B2)}
-.empty{background:rgba(255,255,255,.08);border-radius:14px;padding:24px;font-size:20px;text-align:center}
+.empty{background:#fff;color:var(--mute);border-radius:14px;padding:24px;font-size:20px;text-align:center}
 details{margin-top:24px;background:#fff;color:var(--ink);border-radius:14px;padding:14px 18px}summary{font-weight:800;color:var(--navy);cursor:pointer;font-size:18px}
 .qa{border-top:1px solid var(--line);padding:10px 0}.qa b{color:var(--navy)}.qa ul{margin:6px 0 0;padding-left:18px}.qa li{margin:3px 0;white-space:pre-wrap}
 @media(max-width:600px){.row{grid-template-columns:40px 1fr auto;gap:10px;padding:10px 12px}.hd img{width:44px;height:44px}}
 </style>
-<script src="https://msp-nepal.github.io/shell/menu.js" defer></script>
+<link rel="stylesheet" href="https://msp-nepal.github.io/shell/shell.css">
 </head>
-<body>
+<body class="msp">
+<script src="https://msp-nepal.github.io/shell/menu.js"></script>
 <div class="band"><i style="background:#0A242D"></i><i style="background:#41B7B2"></i><i style="background:#E5C158"></i><i style="background:#CF5C4E"></i><i style="background:#66AA6E"></i><i style="background:#7C3781"></i></div>
-<div class="hd"><img src="msp-logo.png" alt="MHPSS MSP logo"><div><h1>Treasure hunt scoreboard</h1><p>MSP Workshop (ToT 1) · Module 2.2 · Nagarkot, 9–11 December 2026</p></div></div>
-<main>
+
+<main class="msp-main">
+  <span class="msp-eyebrow">ToT 1 · Module 2.2 · Nagarkot, 9–11 December 2026</span>
+  <h1 class="msp-h1">Treasure hunt results</h1>
+  <p class="msp-lead">ToT 1 version: free-text answers, scored by each group.</p>
   <div class="meta"><span id="upd">Loading…</span><label><input type="checkbox" id="today" checked> Today only</label><label><input type="checkbox" id="tests"> Show groups named “test”</label></div>
   <div id="board"></div>
   <details id="ans"><summary>Answers sent by each group</summary><div id="qa"></div></details>

@@ -5,18 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MSP Treasure Hunt · Nepal</title>
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* One treasure hunt for every MSP session in Nepal (12 Dec 2026): engine of the 4 Nov 2026 hunt, questions in
+/* Colours: MSP logo palette without the yellow (12 Dec 2026). One treasure hunt for every MSP session in Nepal (12 Dec 2026): engine of the 4 Nov 2026 hunt, questions in
    sets/, sessions in events.js, scores in Firebase project msp-nepal (collection hunt_scores).
    Layout: one card per screen, phone first; colour of each question = its MSP section */
 :root{
-  --ink:#0f2a33; --muted:#5b6f77; --bg:#eef3f5; --card:#ffffff; --line:#d9e3e7;
-  --deep:#00313C; --blue:#1671B9; --navy:#1A497D; --sky:#2B9FD2; --teal:#32BFC2;
-  --green:#6FB477; --purple:#913694; --coral:#DD5D51; --gold:#2B9FD2; --pine:#068674;
-  --display:"Oswald","Arial Narrow",Arial,sans-serif; --body:"Source Sans 3","Segoe UI",Helvetica,Arial,sans-serif;
+  --ink:#22303C; --muted:#5B6B75; --bg:#F3F7F8; --card:#ffffff; --line:#D9E3E6;
+  --deep:#0A242D; --blue:#0A242D; --navy:#0A242D; --sky:#41B7B2; --teal:#41B7B2;
+  --green:#66AA6E; --purple:#7C3781; --coral:#CF5C4E; --gold:#41B7B2; --pine:#1E857F;
+  --display:"Aptos","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; --body:"Aptos","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
@@ -24,7 +21,7 @@ html,body{min-height:100%}
 body{font-family:var(--body);background:var(--bg);color:var(--ink);font-size:17px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 .top{background:var(--deep);color:#fff;padding:14px max(16px,env(safe-area-inset-left)) 12px max(16px,env(safe-area-inset-right));padding-top:calc(14px + env(safe-area-inset-top));position:sticky;top:0;z-index:5}
 .top .row{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
-.brand{font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:15px;color:#9fdcf3;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand{font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:15px;color:#A9CFD2;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand b{color:#fff;font-weight:600}
 .timer{font-family:var(--display);font-size:20px;background:rgba(255,255,255,.1);border-radius:8px;padding:3px 10px;font-variant-numeric:tabular-nums}
 .timer.low{background:var(--coral)}
@@ -33,12 +30,12 @@ body{font-family:var(--body);background:var(--bg);color:var(--ink);font-size:17p
 .dots i.done{background:var(--c)}
 .dots i.now{background:#fff}
 main{max-width:720px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right))}
-.card{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 1px 0 var(--line),0 8px 24px rgba(0,49,60,.06)}
+.card{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 1px 0 var(--line),0 8px 24px rgba(10,36,45,.06)}
 .hero{position:relative;overflow:hidden;background:var(--deep);color:#fff;border-radius:18px;padding:26px 22px 22px}
-.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:28px solid rgba(43,159,210,.16)}
-.kick{font-family:var(--display);letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:#9fdcf3}
-h1{font-family:var(--display);font-weight:600;font-size:34px;line-height:1.05;margin:8px 0 6px;text-wrap:balance}
-.hero p{color:#d5e8ee;max-width:46ch}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:28px solid rgba(65,183,178,.18)}
+.kick{font-family:var(--display);letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:#A9CFD2}
+h1{font-family:var(--display);font-weight:800;font-size:34px;line-height:1.05;margin:8px 0 6px;text-wrap:balance}
+.hero p{color:#D7ECEE;max-width:46ch}
 .sq{display:flex;gap:6px;margin-top:16px}
 .sq span{width:30px;height:7px;border-radius:4px}
 .how{display:grid;gap:10px;margin:16px 0}
@@ -57,7 +54,7 @@ input[type=text]:focus{outline:none;border-color:var(--blue)}
 .chip{display:inline-flex;gap:8px;align-items:center;font-family:var(--display);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--c);border-radius:6px;padding:3px 9px}
 .pts{font-family:var(--display);font-size:13px;letter-spacing:.06em;color:var(--c);border:2px solid var(--c);border-radius:6px;padding:1px 8px;margin-left:auto}
 .qhead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-.qnum{font-family:var(--display);font-size:46px;line-height:.9;color:var(--c);margin-bottom:6px}
+.qnum{font-family:var(--display);font-weight:800;font-size:46px;line-height:.9;color:var(--c);margin-bottom:6px}
 .qtext{font-size:19px;font-weight:600;line-height:1.35;margin-bottom:6px;text-wrap:pretty}
 .hint{color:var(--muted);font-size:15px;margin-bottom:14px}
 .opts{display:grid;gap:10px}
@@ -74,16 +71,16 @@ input[type=text]:focus{outline:none;border-color:var(--blue)}
 .rev .s.ok{color:var(--pine)} .rev .s.no{color:var(--coral)}
 .score{text-align:center;padding:28px 18px}
 .score .grp{font-family:var(--display);font-size:24px;letter-spacing:.04em;margin-top:4px}
-.big{font-family:var(--display);font-weight:600;font-size:96px;line-height:1;margin:14px 0 2px;color:#fff}
-.big small{font-size:36px;color:#9fdcf3}
+.big{font-family:var(--display);font-weight:800;font-size:96px;line-height:1;margin:14px 0 2px;color:#fff}
+.big small{font-size:36px;color:#A9CFD2}
 .bonus{display:inline-block;margin-top:8px;background:var(--purple);color:#fff;font-weight:700;border-radius:20px;padding:4px 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:16px}
 .grid div{background:rgba(255,255,255,.08);border-radius:10px;padding:8px 4px;text-align:center;font-family:var(--display)}
 .grid div b{display:block;font-size:22px}
-.grid .ok b{color:#9be7c4} .grid .part b{color:#9fdcf3} .grid .no b{color:#ff9d93}
+.grid .ok b{color:#9be7c4} .grid .part b{color:#A9CFD2} .grid .no b{color:#ff9d93}
 .note{color:var(--muted);font-size:14px;margin-top:14px;text-align:center}
-.prac{background:#e8f3fb;border:1px solid #b9d9ee;border-radius:12px;padding:10px 12px;font-size:15px;margin-top:12px}
-.warn{background:#fff5df;border:1px solid #f1d38c;border-radius:12px;padding:10px 12px;font-size:15px;margin-top:12px}
+.prac{background:#E4F4F3;border:1px solid #A9DAD7;border-radius:12px;padding:10px 12px;font-size:15px;margin-top:12px}
+.warn{background:#FBECEA;border:1px solid #EBB5AE;border-radius:12px;padding:10px 12px;font-size:15px;margin-top:12px}
 .src{color:var(--muted);font-size:13px;margin-top:16px}
 a{color:var(--blue)}
 @media (prefers-reduced-motion:no-preference){.card,.hero{animation:in .25s ease-out}@keyframes in{from{transform:translateY(6px);opacity:.6}to{transform:none;opacity:1}}}
@@ -131,13 +128,13 @@ function tick(){
 setInterval(tick,1000);
 function home(){
   dots.hidden=true;
-  const sq=['#1671B9','#913694','#068674','#DD5D51','#2B9FD2'].map(c=>`<span style="background:${c}"></span>`).join('');
+  const sq=['#41B7B2','#7C3781','#66AA6E','#CF5C4E','#0A242D'].map(c=>`<span style="background:${c}"></span>`).join('');
   const nb=Q.length-NQ;
   app.innerHTML=`<section class="hero"><div class="kick">${esc(EV?EV.label:'Practice round')}</div><h1>${esc(SET.title)}</h1><p>Search the IASC MHPSS Minimum Service Package together. ${NQ} questions, ${MAX} points${nb?', plus '+(nb>1?nb+' bonus questions':'one bonus'):''}.</p><div class="sq">${sq}</div></section>
   <div class="card" style="margin-top:14px"><div class="how">
-   <div style="--c:#1671B9"><b>1</b><span>One phone per group submits. Others search the MSP at <a href="https://mhpssmsp.org" target="_blank" rel="noopener">mhpssmsp.org</a> or in the printed copy.</span></div>
-   <div style="--c:#068674"><b>2</b><span>You have ${MIN} minutes. It is fine if you do not finish every question.</span></div>
-   <div style="--c:#DD5D51"><b>3</b><span>Your score appears when you submit${LIVE?' and goes to the facilitators’ scoreboard':''}.</span></div></div>
+   <div style="--c:#0A242D"><b>1</b><span>One phone per group submits. Others search the MSP at <a href="https://mhpssmsp.org" target="_blank" rel="noopener">mhpssmsp.org</a> or in the printed copy.</span></div>
+   <div style="--c:#1E857F"><b>2</b><span>You have ${MIN} minutes. It is fine if you do not finish every question.</span></div>
+   <div style="--c:#CF5C4E"><b>3</b><span>Your score appears when you submit${LIVE?' and goes to the facilitators’ scoreboard':''}.</span></div></div>
    ${LIVE?'':`<div class="prac">${EV&&EV.closed?'This session has ended: you can still play, but scores are no longer sent.':'Practice round: scores stay on this phone. Ask your facilitator for the session link to send scores.'}</div>`}
    <label class="fl" for="g" style="margin-top:12px">Group name</label><input type="text" id="g" maxlength="40" placeholder="e.g. Table 3 · Koshi" value="${esc(S.group)}">
    <div class="nav"><button class="btn wide" id="go">Start the hunt</button></div></div>`;
@@ -151,7 +148,7 @@ function show(){
   renderDots();tick();
   const q=Q[S.i],c=SEC[q.sec].c,ans=S.a[S.i]||[],letters='ABCDEF';
   app.innerHTML=`<div class="card ${q.type==='many'?'multi':''}" style="--c:${c}"><div class="bar"></div>
-   <div class="qhead"><span class="chip">${SEC[q.sec].n}</span><span class="pts">${q.bonus?'+'+q.pts+' bonus':q.pts+(q.pts>1?' points':' point')}</span></div>
+   <div class="qhead"><span class="chip" style="color:${SEC[q.sec].t||'#fff'}">${SEC[q.sec].n}</span><span class="pts">${q.bonus?'+'+q.pts+' bonus':q.pts+(q.pts>1?' points':' point')}</span></div>
    <div class="qnum">${LAB[S.i]}</div>
    <div class="qtext">${esc(q.q)}</div><div class="hint">${esc(q.hint)}</div>
    <div class="opts">${q.o.map((t,k)=>`<button class="opt ${ans.includes(k)?'sel':''}" data-k="${k}" aria-pressed="${ans.includes(k)}"><span class="k">${letters[k]}</span><span>${esc(t)}</span></button>`).join('')}</div>
@@ -167,7 +164,7 @@ function show(){
 function review(){
   renderDots();tick();
   const open=Q.filter((q,i)=>!(S.a[i]&&S.a[i].length)).length;
-  app.innerHTML=`<div class="card" style="--c:#1A497D"><div class="bar"></div><div class="kick" style="color:var(--navy)">${esc(S.group)}</div><h1 style="font-size:28px;color:var(--deep)">Check before you submit</h1>
+  app.innerHTML=`<div class="card" style="--c:#0A242D"><div class="bar"></div><div class="kick" style="color:var(--navy)">${esc(S.group)}</div><h1 style="font-size:28px;color:var(--deep)">Check before you submit</h1>
    <div class="rev">${Q.map((q,i)=>{const has=S.a[i]&&S.a[i].length;return `<button data-i="${i}" style="--c:${SEC[q.sec].c}"><span class="n">${LAB[i]}</span><span>${esc(q.q)}</span><span class="s ${has?'ok':'no'}">${has?'Answered':'Open'}</span></button>`}).join('')}</div>
    ${open?`<div class="warn">${open} question${open>1?'s are':' is'} still open. You can submit anyway.</div>`:''}
    <div class="nav"><button class="btn ghost" id="back">Back</button><button class="btn" id="sub">Submit</button></div>
